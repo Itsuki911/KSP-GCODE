@@ -1,0 +1,900 @@
+-------------------- Log Start | Tue Dec  1 08:01:26 2026 --------------------
+platform: Linux-6.14.0-36-generic-x86_64-with-glibc2.39
+data_path: /home/klipper-pc/printer_data
+is_default_data_path: False
+config_file: /home/klipper-pc/printer_data/config/moonraker.conf
+backup_config: /home/klipper-pc/printer_data/config/.moonraker.conf.bkp
+startup_warnings: []
+verbose: False
+debug: False
+asyncio_debug: False
+is_backup_config: False
+is_python_package: False
+instance_uuid: bb565403401c4ef69270d68bd295b3e8
+unix_socket_path: /home/klipper-pc/printer_data/comms/moonraker.sock
+structured_logging: False
+software_version: v0.9.3-128-g960e933
+git_branch: master
+git_remote: origin
+git_repo_url: https://github.com/Arksine/moonraker
+modified_files: []
+unofficial_components: []
+log_file: /home/klipper-pc/printer_data/logs/moonraker.log
+python_version: 3.12.3 (main, Nov  6 2025, 13:44:16) [GCC 13.3.0]
+launch_args: /home/klipper-pc/moonraker-env/bin/python /home/klipper-pc/moonraker/moonraker/moonraker.py -d /home/klipper-pc/printer_data
+msgspec_enabled: True
+uvloop_enabled: True
+
+#################### Moonraker Configuration ####################
+
+[server]
+host = 0.0.0.0
+port = 7125
+klippy_uds_address = /home/klipper-pc/printer_data/comms/klippy.sock
+
+[authorization]
+trusted_clients = 
+	172.31.0.0/16
+	10.0.0.0/8
+	127.0.0.0/8
+	169.254.0.0/16
+	172.16.0.0/12
+	192.168.0.0/16
+	FC00::/7
+	FE80::/10
+	::1/128
+cors_domains = 
+	*.lan
+	*.local
+	*://localhost
+	*://localhost:*
+	*://my.mainsail.xyz
+	*://app.fluidd.xyz
+
+[octoprint_compat]
+
+[history]
+
+[update_manager]
+channel = dev
+refresh_interval = 168
+
+[update_manager mainsail]
+path = /home/klipper-pc/mainsail
+repo = mainsail-crew/mainsail
+channel = stable
+type = web
+persistent_files = 
+	config.json
+
+[update_manager mainsail-config]
+managed_services = klipper
+origin = https://github.com/mainsail-crew/mainsail-config.git
+path = /home/klipper-pc/mainsail-config
+primary_branch = master
+type = git_repo
+
+[update_manager led_effect]
+type = git_repo
+path = ~/klipper-led_effect
+origin = https://github.com/julianschill/klipper-led_effect.git
+is_system_service = False
+
+#################################################################
+All Configuration Files:
+/home/klipper-pc/printer_data/config/moonraker.conf
+#################################################################
+2026-11-30 23:01:26,324 [confighelper.py:read_file()] - Configuration File '/home/klipper-pc/printer_data/config/moonraker.conf' parsed, total size: 993 B
+2026-11-30 23:01:26,328 [server.py:add_log_rollover_item()] - 
+#################### Moonraker Configuration ####################
+
+[server]
+host = 0.0.0.0
+port = 7125
+klippy_uds_address = /home/klipper-pc/printer_data/comms/klippy.sock
+
+[authorization]
+trusted_clients = 
+	172.31.0.0/16
+	10.0.0.0/8
+	127.0.0.0/8
+	169.254.0.0/16
+	172.16.0.0/12
+	192.168.0.0/16
+	FC00::/7
+	FE80::/10
+	::1/128
+cors_domains = 
+	*.lan
+	*.local
+	*://localhost
+	*://localhost:*
+	*://my.mainsail.xyz
+	*://app.fluidd.xyz
+
+[octoprint_compat]
+
+[history]
+
+[update_manager]
+channel = dev
+refresh_interval = 168
+
+[update_manager mainsail]
+path = /home/klipper-pc/mainsail
+repo = mainsail-crew/mainsail
+channel = stable
+type = web
+persistent_files = 
+	config.json
+
+[update_manager mainsail-config]
+managed_services = klipper
+origin = https://github.com/mainsail-crew/mainsail-config.git
+path = /home/klipper-pc/mainsail-config
+primary_branch = master
+type = git_repo
+
+[update_manager led_effect]
+type = git_repo
+path = ~/klipper-led_effect
+origin = https://github.com/julianschill/klipper-led_effect.git
+is_system_service = False
+
+#################################################################
+All Configuration Files:
+/home/klipper-pc/printer_data/config/moonraker.conf
+#################################################################
+2026-11-30 23:01:26,486 [server.py:load_component()] - Component (secrets) loaded
+2026-11-30 23:01:26,493 [server.py:load_component()] - Component (template) loaded
+2026-11-30 23:01:26,498 [server.py:load_component()] - Component (klippy_connection) loaded
+2026-11-30 23:01:27,251 [application.py:__init__()] - Detected Tornado Version 6.5.1
+2026-11-30 23:01:27,253 [server.py:load_component()] - Component (application) loaded
+2026-11-30 23:01:27,271 [server.py:load_component()] - Component (websockets) loaded
+2026-11-30 23:01:27,284 [server.py:add_log_rollover_item()] - Loading Sqlite database provider. Sqlite Version: 3.45.1
+2026-11-30 23:01:27,287 [server.py:add_log_rollover_item()] - Unsafe Shutdown Count: 7
+2026-11-30 23:01:27,289 [server.py:load_component()] - Component (database) loaded
+2026-11-30 23:01:27,411 [server.py:load_component()] - Component (dbus_manager) loaded
+2026-11-30 23:01:27,427 [file_manager.py:__init__()] - Using File System Observer: inotify
+2026-11-30 23:01:27,453 [server.py:load_component()] - Component (file_manager) loaded
+2026-11-30 23:01:27,472 [database.py:register_table()] - Found registered table authorized_users
+2026-11-30 23:01:27,474 [authorization.py:__init__()] - Authorization Configuration Loaded
+Trusted Clients:
+172.31.0.0/16
+10.0.0.0/8
+127.0.0.0/8
+169.254.0.0/16
+172.16.0.0/12
+192.168.0.0/16
+fc00::/7
+fe80::/10
+::1/128
+CORS Domains:
+.*\.lan
+.*\.local
+.*://localhost
+.*://localhost:.*
+.*://my\.mainsail\.xyz
+.*://app\.fluidd\.xyz
+2026-11-30 23:01:27,477 [server.py:load_component()] - Component (authorization) loaded
+2026-11-30 23:01:27,482 [server.py:load_component()] - Component (klippy_apis) loaded
+2026-11-30 23:01:27,582 [server.py:add_log_rollover_item()] - 
+System Info:
+
+***python***
+  version: (3, 12, 3, 'final', 0)
+  version_string: 3.12.3 (main, Nov  6 2025, 13:44:16) [GCC 13.3.0]
+
+***cpu_info***
+  cpu_count: 2
+  bits: 64bit
+  processor: x86_64
+  cpu_desc: Intel(R) Celeron(R) N4000 CPU @ 1.10GHz
+  serial_number: 
+  hardware_desc: 
+  model: 
+  total_memory: 7964156
+  memory_units: kB
+
+***sd_info***
+  manufacturer_id: 32
+  manufacturer: Unknown
+  oem_id: 0101
+  product_name: MMC12
+  product_revision: 3.8
+  serial_number: 516d9d66
+  manufacturer_date: 10/2247
+  capacity: Unknown
+  total_bytes: 0
+
+***distribution***
+  name: Ubuntu 24.04.3 LTS
+  id: ubuntu
+  version: 24.04
+  version_parts: {'major': '24', 'minor': '04', 'build_number': ''}
+  like: debian
+  codename: noble
+  release_info: {}
+  kernel_version: 6.14.0-36-generic
+
+***virtualization***
+  virt_type: none
+  virt_identifier: none
+
+***network***
+
+***canbus***
+
+***Allowed Services***
+  klipper_mcu
+  webcamd
+  MoonCord
+  KlipperScreen
+  moonraker-telegram-bot
+  moonraker-obico
+  sonar
+  crowsnest
+  octoeverywhere
+  ratos-configurator
+2026-11-30 23:01:27,585 [server.py:load_component()] - Component (shell_command) loaded
+2026-11-30 23:01:27,586 [machine.py:__init__()] - Using System Provider: systemd_dbus
+2026-11-30 23:01:27,590 [server.py:add_log_rollover_item()] - Module libcamera unavailable, import failed
+2026-11-30 23:01:27,590 [server.py:load_component()] - Component (machine) loaded
+2026-11-30 23:01:27,592 [server.py:load_component()] - Component (data_store) loaded
+2026-11-30 23:01:27,594 [proc_stats.py:__init__()] - Unable to find 'vcgencmd', throttle checking disabled
+2026-11-30 23:01:27,595 [proc_stats.py:_get_cpu_thermal_file()] - Monitoring temperature for Intel CPU
+2026-11-30 23:01:27,595 [server.py:load_component()] - Component (proc_stats) loaded
+2026-11-30 23:01:27,597 [server.py:load_component()] - Component (job_state) loaded
+2026-11-30 23:01:27,599 [server.py:load_component()] - Component (job_queue) loaded
+2026-11-30 23:01:27,601 [database.py:register_table()] - Found registered table job_history
+2026-11-30 23:01:27,601 [database.py:register_table()] - Found registered table job_totals
+2026-11-30 23:01:27,602 [server.py:load_component()] - Component (history) loaded
+2026-11-30 23:01:27,607 [server.py:load_component()] - Component (http_client) loaded
+2026-11-30 23:01:27,614 [server.py:load_component()] - Component (announcements) loaded
+2026-11-30 23:01:27,618 [server.py:load_component()] - Component (webcam) loaded
+2026-11-30 23:01:27,620 [server.py:load_component()] - Component (extensions) loaded
+2026-11-30 23:01:27,623 [server.py:load_component()] - Component (octoprint_compat) loaded
+2026-11-30 23:01:27,668 [base_deploy.py:log_info()] - Git Repo moonraker: Detected virtualenv: /home/klipper-pc/moonraker-env
+2026-11-30 23:01:27,671 [base_deploy.py:log_info()] - Git Repo klipper: Detected virtualenv: /home/klipper-pc/klippy-env
+2026-11-30 23:01:27,673 [base_deploy.py:log_info()] - Web Client mainsail: Configured persistent files: ['config.json']
+2026-11-30 23:01:27,678 [server.py:load_component()] - Component (update_manager) loaded
+2026-11-30 23:01:27,679 [server.py:_initialize_component()] - Performing Component Post Init: [database]
+2026-11-30 23:01:27,691 [server.py:_initialize_component()] - Performing Component Post Init: [dbus_manager]
+2026-11-30 23:01:27,697 [server.py:_initialize_component()] - Performing Component Post Init: [authorization]
+2026-11-30 23:01:27,698 [server.py:_initialize_component()] - Performing Component Post Init: [machine]
+2026-11-30 23:01:27,699 [machine.py:validation_init()] - Installation version in database up to date
+2026-11-30 23:01:27,838 [machine.py:check_virt_status()] - No Virtualization Detected
+2026-11-30 23:01:27,881 [machine.py:_find_public_ip()] - Failed to detect local IP address
+2026-11-30 23:01:28,056 [server.py:add_log_rollover_item()] - 
+Systemd unit moonraker.service:
+unit_name: moonraker.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['sysinit.target', 'system.slice', '-.mount', 'network-online.target']
+**After=['systemd-journald.socket', 'basic.target', 'network-online.target', 'system.slice', '-.mount', 'sysinit.target']
+**SupplementaryGroups=['moonraker-admin']
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/moonraker.env
+**ExecStart=/home/klipper-pc/moonraker-env/bin/python $MOONRAKER_ARGS
+**WorkingDirectory=/home/klipper-pc/moonraker
+**FragmentPath=/etc/systemd/system/moonraker.service
+**Description=API Server for Klipper SV1
+**User=klipper-pc
+2026-11-30 23:01:28,056 [server.py:_initialize_component()] - Performing Component Post Init: [proc_stats]
+2026-11-30 23:01:28,056 [server.py:_initialize_component()] - Performing Component Post Init: [history]
+2026-11-30 23:01:28,065 [server.py:_initialize_component()] - Performing Component Post Init: [announcements]
+2026-11-30 23:01:28,082 [server.py:_initialize_component()] - Performing Component Post Init: [webcam]
+2026-11-30 23:01:28,088 [server.py:_initialize_component()] - Performing Component Post Init: [klippy_connection]
+2026-11-30 23:01:28,089 [server.py:add_log_rollover_item()] - 
+Systemd unit klipper.service:
+unit_name: klipper.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['sysinit.target', '-.mount', 'system.slice']
+**After=['network-online.target', 'system.slice', 'basic.target', 'sysinit.target', 'systemd-journald.socket', '-.mount']
+**SupplementaryGroups=[]
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/klipper.env
+**ExecStart=/home/klipper-pc/klippy-env/bin/python $KLIPPER_ARGS
+**WorkingDirectory=/home/klipper-pc/klipper
+**FragmentPath=/etc/systemd/system/klipper.service
+**Description=Klipper 3D Printer Firmware SV1
+**User=klipper-pc
+2026-11-30 23:01:28,089 [server.py:_initialize_component()] - Performing Component Post Init: [update_manager]
+2026-11-30 23:01:28,173 [base_deploy.py:log_info()] - PackageDeploy: PackageKit Provider Configured
+2026-11-30 23:01:28,202 [extensions.py:start_unix_server()] - Creating Unix Domain Socket at '/home/klipper-pc/printer_data/comms/moonraker.sock'
+2026-11-30 23:01:28,203 [server.py:start_server()] - Starting Moonraker on (0.0.0.0, 7125), Hostname: klipper-pc
+2026-11-30 23:01:28,204 [application.py:listen()] - SSL Certificate/Key not configured, aborting HTTPS Server startup
+2026-11-30 23:01:28,459 [klippy_connection.py:_do_connect()] - Klippy Connection Established
+2026-11-30 23:01:28,504 [server.py:add_log_rollover_item()] - 
+Systemd unit klipper.service:
+unit_name: klipper.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['system.slice', '-.mount', 'sysinit.target']
+**After=['basic.target', 'system.slice', 'network-online.target', '-.mount', 'systemd-journald.socket', 'sysinit.target']
+**SupplementaryGroups=[]
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/klipper.env
+**ExecStart=/home/klipper-pc/klippy-env/bin/python $KLIPPER_ARGS
+**WorkingDirectory=/home/klipper-pc/klipper
+**FragmentPath=/etc/systemd/system/klipper.service
+**Description=Klipper 3D Printer Firmware SV1
+**User=klipper-pc
+2026-11-30 23:01:28,758 [server.py:add_log_rollover_item()] - Klipper Version: v0.13.0-406-gbaf188bd-dirty
+2026-11-30 23:01:28,775 [klippy_connection.py:_request_initial_subscriptions()] - Webhooks Subscribed
+2026-11-30 23:01:28,777 [klippy_connection.py:_request_initial_subscriptions()] - GCode Output Subscribed
+2026-11-30 23:01:29,028 [job_state.py:_handle_started()] - Job state initialized: standby
+2026-11-30 23:01:29,279 [klippy_connection.py:_check_ready()] - Klippy ready
+2026-11-30 23:01:29,778 [data_store.py:_init_sensors()] - Configuring available sensors: ['temperature_sensor mcu_temp', 'temperature_sensor host_temp']
+2026-11-30 23:01:30,109 [announcements.py:_fetch_moonlight()] - Failed to update subscription 'moonraker': [Errno -3] Temporary failure in name resolution
+2026-11-30 23:01:30,853 [base_deploy.py:log_info()] - PackageKit: Detected 2 package updates:
+ubuntu-pro-client
+ubuntu-pro-client-l10n
+2026-11-30 23:01:30,871 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker status --porcelain -b) successfully finished
+2026-11-30 23:01:30,885 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker branch --list --no-color) successfully finished
+2026-11-30 23:01:30,930 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker remote get-url origin) successfully finished
+2026-11-30 23:01:31,017 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:31,576 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:32,145 [announcements.py:_fetch_moonlight()] - Failed to update subscription 'klipper': [Errno -3] Temporary failure in name resolution
+2026-11-30 23:01:32,151 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:32,688 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:33,225 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/moonraker fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:33,726 [git_deploy.py:refresh_repo_state()] - Git Repo moonraker: Initialization failure
+Traceback (most recent call last):
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 352, in refresh_repo_state
+    await self.fetch()
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 788, in fetch
+    await self._run_git_cmd_async(
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 1237, in _run_git_cmd_async
+    raise self.server.error(f"Git Command '{cmd}' failed")
+moonraker.utils.exceptions.ServerError: Git Command 'fetch origin --prune --progress' failed
+2026-11-30 23:01:33,726 [base_deploy.py:log_info()] - Git Repo moonraker: Channel: dev
+2026-11-30 23:01:33,726 [base_deploy.py:log_info()] - Git Repo moonraker: Repo validation check failed, updates disabled
+2026-11-30 23:01:33,776 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper status --porcelain -b) successfully finished
+2026-11-30 23:01:33,792 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper branch --list --no-color) successfully finished
+2026-11-30 23:01:33,818 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper remote get-url origin) successfully finished
+2026-11-30 23:01:33,852 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:34,396 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:34,928 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:35,583 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:36,123 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:36,623 [git_deploy.py:refresh_repo_state()] - Git Repo klipper: Initialization failure
+Traceback (most recent call last):
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 352, in refresh_repo_state
+    await self.fetch()
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 788, in fetch
+    await self._run_git_cmd_async(
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 1237, in _run_git_cmd_async
+    raise self.server.error(f"Git Command '{cmd}' failed")
+moonraker.utils.exceptions.ServerError: Git Command 'fetch origin --prune --progress' failed
+2026-11-30 23:01:36,624 [base_deploy.py:log_info()] - Git Repo klipper: Channel: dev
+2026-11-30 23:01:36,624 [base_deploy.py:log_info()] - Git Repo klipper: Repo validation check failed, updates disabled
+2026-11-30 23:01:37,636 [base_deploy.py:log_info()] - Web Client mainsail: Github Request Error - [Errno -3] Temporary failure in name resolution
+2026-11-30 23:01:37,636 [base_deploy.py:log_info()] - Web Client mainsail: Detected
+Repo: mainsail-crew/mainsail
+Channel: stable
+Path: /home/klipper-pc/mainsail
+Local Version: v2.14.0
+Remote Version: v2.14.0
+Valid: True
+Fallback Detected: False
+Pre-release: False
+Download Url: https://github.com/mainsail-crew/mainsail/releases/download/v2.14.0/mainsail.zip
+Download Size: 2848929
+Content Type: application/zip
+Rollback Version: v2.14.0
+Rollback Repo: mainsail-crew/mainsail
+2026-11-30 23:01:37,676 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config status --porcelain -b) successfully finished
+2026-11-30 23:01:37,690 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config branch --list --no-color) successfully finished
+2026-11-30 23:01:37,713 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config remote get-url origin) successfully finished
+2026-11-30 23:01:37,742 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:38,278 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:38,813 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:39,350 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:39,885 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/mainsail-config fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:40,386 [git_deploy.py:refresh_repo_state()] - Git Repo mainsail-config: Initialization failure
+Traceback (most recent call last):
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 352, in refresh_repo_state
+    await self.fetch()
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 788, in fetch
+    await self._run_git_cmd_async(
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 1237, in _run_git_cmd_async
+    raise self.server.error(f"Git Command '{cmd}' failed")
+moonraker.utils.exceptions.ServerError: Git Command 'fetch origin --prune --progress' failed
+2026-11-30 23:01:40,387 [base_deploy.py:log_info()] - Git Repo mainsail-config: Channel: dev
+2026-11-30 23:01:40,387 [base_deploy.py:log_info()] - Git Repo mainsail-config: Repo validation check failed, updates disabled
+2026-11-30 23:01:40,442 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect status --porcelain -b) successfully finished
+2026-11-30 23:01:40,454 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect branch --list --no-color) successfully finished
+2026-11-30 23:01:40,477 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect remote get-url origin) successfully finished
+2026-11-30 23:01:40,506 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:41,034 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:41,569 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:42,101 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:42,637 [shell_command.py:_check_proc_success()] - Command (git -C /home/klipper-pc/klipper-led_effect fetch origin --prune --progress) exited with return code 128
+2026-11-30 23:01:43,138 [git_deploy.py:refresh_repo_state()] - Git Repo led_effect: Initialization failure
+Traceback (most recent call last):
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 352, in refresh_repo_state
+    await self.fetch()
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 788, in fetch
+    await self._run_git_cmd_async(
+  File "/home/klipper-pc/moonraker/moonraker/components/update_manager/git_deploy.py", line 1237, in _run_git_cmd_async
+    raise self.server.error(f"Git Command '{cmd}' failed")
+moonraker.utils.exceptions.ServerError: Git Command 'fetch origin --prune --progress' failed
+2026-11-30 23:01:43,139 [base_deploy.py:log_info()] - Git Repo led_effect: Channel: dev
+2026-11-30 23:01:43,139 [base_deploy.py:log_info()] - Git Repo led_effect: Repo validation check failed, updates disabled
+2026-11-30 23:02:00,677 [server.py:_handle_term_signal()] - Exiting with signal SIGTERM
+2026-11-30 23:02:00,696 [klippy_connection.py:_on_connection_closed()] - Klippy Connection Removed
+2026-11-30 23:02:00,861 [server.py:main()] - Server Shutdown
+-------------------- Log Start | Tue Dec  1 08:08:03 2026 --------------------
+platform: Linux-6.14.0-36-generic-x86_64-with-glibc2.39
+data_path: /home/klipper-pc/printer_data
+is_default_data_path: False
+config_file: /home/klipper-pc/printer_data/config/moonraker.conf
+backup_config: /home/klipper-pc/printer_data/config/.moonraker.conf.bkp
+startup_warnings: []
+verbose: False
+debug: False
+asyncio_debug: False
+is_backup_config: False
+is_python_package: False
+instance_uuid: bb565403401c4ef69270d68bd295b3e8
+unix_socket_path: /home/klipper-pc/printer_data/comms/moonraker.sock
+structured_logging: False
+software_version: v0.9.3-128-g960e933
+git_branch: master
+git_remote: origin
+git_repo_url: https://github.com/Arksine/moonraker
+modified_files: []
+unofficial_components: []
+log_file: /home/klipper-pc/printer_data/logs/moonraker.log
+python_version: 3.12.3 (main, Nov  6 2025, 13:44:16) [GCC 13.3.0]
+launch_args: /home/klipper-pc/moonraker-env/bin/python /home/klipper-pc/moonraker/moonraker/moonraker.py -d /home/klipper-pc/printer_data
+msgspec_enabled: True
+uvloop_enabled: True
+2026-11-30 23:08:03,844 [confighelper.py:read_file()] - Configuration File '/home/klipper-pc/printer_data/config/moonraker.conf' parsed, total size: 993 B
+2026-11-30 23:08:03,848 [server.py:add_log_rollover_item()] - 
+#################### Moonraker Configuration ####################
+
+[server]
+host = 0.0.0.0
+port = 7125
+klippy_uds_address = /home/klipper-pc/printer_data/comms/klippy.sock
+
+[authorization]
+trusted_clients = 
+	172.31.0.0/16
+	10.0.0.0/8
+	127.0.0.0/8
+	169.254.0.0/16
+	172.16.0.0/12
+	192.168.0.0/16
+	FC00::/7
+	FE80::/10
+	::1/128
+cors_domains = 
+	*.lan
+	*.local
+	*://localhost
+	*://localhost:*
+	*://my.mainsail.xyz
+	*://app.fluidd.xyz
+
+[octoprint_compat]
+
+[history]
+
+[update_manager]
+channel = dev
+refresh_interval = 168
+
+[update_manager mainsail]
+path = /home/klipper-pc/mainsail
+repo = mainsail-crew/mainsail
+channel = stable
+type = web
+persistent_files = 
+	config.json
+
+[update_manager mainsail-config]
+managed_services = klipper
+origin = https://github.com/mainsail-crew/mainsail-config.git
+path = /home/klipper-pc/mainsail-config
+primary_branch = master
+type = git_repo
+
+[update_manager led_effect]
+type = git_repo
+path = ~/klipper-led_effect
+origin = https://github.com/julianschill/klipper-led_effect.git
+is_system_service = False
+
+#################################################################
+All Configuration Files:
+/home/klipper-pc/printer_data/config/moonraker.conf
+#################################################################
+2026-11-30 23:08:03,958 [server.py:load_component()] - Component (secrets) loaded
+2026-11-30 23:08:03,966 [server.py:load_component()] - Component (template) loaded
+2026-11-30 23:08:03,972 [server.py:load_component()] - Component (klippy_connection) loaded
+2026-11-30 23:08:04,739 [application.py:__init__()] - Detected Tornado Version 6.5.1
+2026-11-30 23:08:04,742 [server.py:load_component()] - Component (application) loaded
+2026-11-30 23:08:04,776 [server.py:load_component()] - Component (websockets) loaded
+2026-11-30 23:08:04,795 [server.py:add_log_rollover_item()] - Loading Sqlite database provider. Sqlite Version: 3.45.1
+2026-11-30 23:08:04,799 [server.py:add_log_rollover_item()] - Unsafe Shutdown Count: 7
+2026-11-30 23:08:04,802 [server.py:load_component()] - Component (database) loaded
+2026-11-30 23:08:04,892 [server.py:load_component()] - Component (dbus_manager) loaded
+2026-11-30 23:08:04,910 [file_manager.py:__init__()] - Using File System Observer: inotify
+2026-11-30 23:08:04,976 [server.py:load_component()] - Component (file_manager) loaded
+2026-11-30 23:08:05,010 [database.py:register_table()] - Found registered table authorized_users
+2026-11-30 23:08:05,016 [authorization.py:__init__()] - Authorization Configuration Loaded
+Trusted Clients:
+172.31.0.0/16
+10.0.0.0/8
+127.0.0.0/8
+169.254.0.0/16
+172.16.0.0/12
+192.168.0.0/16
+fc00::/7
+fe80::/10
+::1/128
+CORS Domains:
+.*\.lan
+.*\.local
+.*://localhost
+.*://localhost:.*
+.*://my\.mainsail\.xyz
+.*://app\.fluidd\.xyz
+2026-11-30 23:08:05,017 [server.py:load_component()] - Component (authorization) loaded
+2026-11-30 23:08:05,019 [server.py:load_component()] - Component (klippy_apis) loaded
+2026-11-30 23:08:05,118 [server.py:add_log_rollover_item()] - 
+System Info:
+
+***python***
+  version: (3, 12, 3, 'final', 0)
+  version_string: 3.12.3 (main, Nov  6 2025, 13:44:16) [GCC 13.3.0]
+
+***cpu_info***
+  cpu_count: 2
+  bits: 64bit
+  processor: x86_64
+  cpu_desc: Intel(R) Celeron(R) N4000 CPU @ 1.10GHz
+  serial_number: 
+  hardware_desc: 
+  model: 
+  total_memory: 7964156
+  memory_units: kB
+
+***sd_info***
+  manufacturer_id: 32
+  manufacturer: Unknown
+  oem_id: 0101
+  product_name: MMC12
+  product_revision: 3.8
+  serial_number: 516d9d66
+  manufacturer_date: 10/2247
+  capacity: Unknown
+  total_bytes: 0
+
+***distribution***
+  name: Ubuntu 24.04.3 LTS
+  id: ubuntu
+  version: 24.04
+  version_parts: {'major': '24', 'minor': '04', 'build_number': ''}
+  like: debian
+  codename: noble
+  release_info: {}
+  kernel_version: 6.14.0-36-generic
+
+***virtualization***
+  virt_type: none
+  virt_identifier: none
+
+***network***
+
+***canbus***
+
+***Allowed Services***
+  klipper_mcu
+  webcamd
+  MoonCord
+  KlipperScreen
+  moonraker-telegram-bot
+  moonraker-obico
+  sonar
+  crowsnest
+  octoeverywhere
+  ratos-configurator
+2026-11-30 23:08:05,123 [server.py:load_component()] - Component (shell_command) loaded
+2026-11-30 23:08:05,123 [machine.py:__init__()] - Using System Provider: systemd_dbus
+2026-11-30 23:08:05,127 [server.py:add_log_rollover_item()] - Module libcamera unavailable, import failed
+2026-11-30 23:08:05,127 [server.py:load_component()] - Component (machine) loaded
+2026-11-30 23:08:05,129 [server.py:load_component()] - Component (data_store) loaded
+2026-11-30 23:08:05,131 [proc_stats.py:__init__()] - Unable to find 'vcgencmd', throttle checking disabled
+2026-11-30 23:08:05,131 [proc_stats.py:_get_cpu_thermal_file()] - Monitoring temperature for Intel CPU
+2026-11-30 23:08:05,132 [server.py:load_component()] - Component (proc_stats) loaded
+2026-11-30 23:08:05,133 [server.py:load_component()] - Component (job_state) loaded
+2026-11-30 23:08:05,136 [server.py:load_component()] - Component (job_queue) loaded
+2026-11-30 23:08:05,137 [database.py:register_table()] - Found registered table job_history
+2026-11-30 23:08:05,138 [database.py:register_table()] - Found registered table job_totals
+2026-11-30 23:08:05,139 [server.py:load_component()] - Component (history) loaded
+2026-11-30 23:08:05,144 [server.py:load_component()] - Component (http_client) loaded
+2026-11-30 23:08:05,147 [server.py:load_component()] - Component (announcements) loaded
+2026-11-30 23:08:05,149 [server.py:load_component()] - Component (webcam) loaded
+2026-11-30 23:08:05,152 [server.py:load_component()] - Component (extensions) loaded
+2026-11-30 23:08:05,245 [base_deploy.py:log_info()] - Git Repo moonraker: Detected virtualenv: /home/klipper-pc/moonraker-env
+2026-11-30 23:08:05,248 [base_deploy.py:log_info()] - Git Repo klipper: Detected virtualenv: /home/klipper-pc/klippy-env
+2026-11-30 23:08:05,249 [base_deploy.py:log_info()] - Web Client mainsail: Configured persistent files: ['config.json']
+2026-11-30 23:08:05,254 [server.py:load_component()] - Component (update_manager) loaded
+2026-11-30 23:08:05,257 [server.py:load_component()] - Component (octoprint_compat) loaded
+2026-11-30 23:08:05,258 [server.py:_initialize_component()] - Performing Component Post Init: [database]
+2026-11-30 23:08:05,265 [server.py:_initialize_component()] - Performing Component Post Init: [dbus_manager]
+2026-11-30 23:08:05,271 [server.py:_initialize_component()] - Performing Component Post Init: [authorization]
+2026-11-30 23:08:05,272 [server.py:_initialize_component()] - Performing Component Post Init: [machine]
+2026-11-30 23:08:05,273 [machine.py:validation_init()] - Installation version in database up to date
+2026-11-30 23:08:05,500 [machine.py:check_virt_status()] - No Virtualization Detected
+2026-11-30 23:08:05,577 [machine.py:_find_public_ip()] - Failed to detect local IP address
+2026-11-30 23:08:05,678 [server.py:add_log_rollover_item()] - 
+Systemd unit moonraker.service:
+unit_name: moonraker.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['network-online.target', 'system.slice', 'sysinit.target', '-.mount']
+**After=['basic.target', 'systemd-journald.socket', '-.mount', 'system.slice', 'network-online.target', 'sysinit.target']
+**SupplementaryGroups=['moonraker-admin']
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/moonraker.env
+**ExecStart=/home/klipper-pc/moonraker-env/bin/python $MOONRAKER_ARGS
+**WorkingDirectory=/home/klipper-pc/moonraker
+**FragmentPath=/etc/systemd/system/moonraker.service
+**Description=API Server for Klipper SV1
+**User=klipper-pc
+2026-11-30 23:08:05,679 [server.py:_initialize_component()] - Performing Component Post Init: [proc_stats]
+2026-11-30 23:08:05,679 [server.py:_initialize_component()] - Performing Component Post Init: [history]
+2026-11-30 23:08:05,699 [server.py:_initialize_component()] - Performing Component Post Init: [announcements]
+2026-11-30 23:08:05,704 [server.py:_initialize_component()] - Performing Component Post Init: [webcam]
+2026-11-30 23:08:05,707 [server.py:_initialize_component()] - Performing Component Post Init: [klippy_connection]
+2026-11-30 23:08:05,708 [server.py:add_log_rollover_item()] - 
+Systemd unit klipper.service:
+unit_name: klipper.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['system.slice', '-.mount', 'sysinit.target']
+**After=['basic.target', 'system.slice', 'network-online.target', '-.mount', 'systemd-journald.socket', 'sysinit.target']
+**SupplementaryGroups=[]
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/klipper.env
+**ExecStart=/home/klipper-pc/klippy-env/bin/python $KLIPPER_ARGS
+**WorkingDirectory=/home/klipper-pc/klipper
+**FragmentPath=/etc/systemd/system/klipper.service
+**Description=Klipper 3D Printer Firmware SV1
+**User=klipper-pc
+2026-11-30 23:08:05,708 [server.py:_initialize_component()] - Performing Component Post Init: [update_manager]
+2026-11-30 23:08:05,788 [base_deploy.py:log_info()] - PackageDeploy: PackageKit Provider Configured
+2026-11-30 23:08:05,791 [git_deploy.py:log_repo_info()] - Git Repo moonraker Detected:
+Owner: Arksine
+Repository Name: moonraker
+Path: /home/klipper-pc/moonraker
+Remote: origin
+Branch: master
+Remote URL: https://github.com/Arksine/moonraker
+Recovery URL: https://github.com/Arksine/moonraker
+Current Commit SHA: 960e933837413b4b365074580aeb14d04437204e
+Upstream Commit SHA: 960e933837413b4b365074580aeb14d04437204e
+Current Version: v0.9.3-128-g960e9338
+Upstream Version: v0.9.3-128-g960e9338
+Rollback Commit: 960e933837413b4b365074580aeb14d04437204e
+Rollback Branch: master
+Rollback Version: v0.9.3-128-g960e9338
+Is Dirty: False
+Is Detached: False
+Is Shallow: False
+Commits Behind Count: 0
+Diverged: False
+Pinned Commit: None
+2026-11-30 23:08:05,800 [git_deploy.py:log_repo_info()] - Git Repo klipper Detected:
+Owner: Klipper3d
+Repository Name: klipper
+Path: /home/klipper-pc/klipper
+Remote: origin
+Branch: master
+Remote URL: https://github.com/Klipper3d/klipper
+Recovery URL: https://github.com/Klipper3d/klipper
+Current Commit SHA: baf188bd62bb9c82775d679cf0db30a72f9e9173
+Upstream Commit SHA: baf188bd62bb9c82775d679cf0db30a72f9e9173
+Current Version: v0.13.0-406-gbaf188bd
+Upstream Version: v0.13.0-406-gbaf188bd
+Rollback Commit: baf188bd62bb9c82775d679cf0db30a72f9e9173
+Rollback Branch: master
+Rollback Version: v0.13.0-406-gbaf188bd
+Is Dirty: False
+Is Detached: False
+Is Shallow: False
+Commits Behind Count: 0
+Diverged: False
+Pinned Commit: None
+Repo Warnings:
+  Repo has untracked source files: ['klippy/extras/led_effect.py']
+2026-11-30 23:08:05,809 [base_deploy.py:log_info()] - Web Client mainsail: Detected
+Repo: mainsail-crew/mainsail
+Channel: stable
+Path: /home/klipper-pc/mainsail
+Local Version: v2.14.0
+Remote Version: v2.14.0
+Valid: True
+Fallback Detected: False
+Pre-release: False
+Download Url: https://github.com/mainsail-crew/mainsail/releases/download/v2.14.0/mainsail.zip
+Download Size: 2848929
+Content Type: application/zip
+Rollback Version: v2.14.0
+Rollback Repo: mainsail-crew/mainsail
+2026-11-30 23:08:05,812 [git_deploy.py:log_repo_info()] - Git Repo mainsail-config Detected:
+Owner: ?
+Repository Name: ?
+Path: /home/klipper-pc/mainsail-config
+Remote: origin
+Branch: master
+Remote URL: https://github.com/mainsail-crew/mainsail-config.git
+Recovery URL: https://github.com/mainsail-crew/mainsail-config.git
+Current Commit SHA: ?
+Upstream Commit SHA: ?
+Current Version: ?
+Upstream Version: ?
+Rollback Commit: ?
+Rollback Branch: ?
+Rollback Version: ?
+Is Dirty: False
+Is Detached: False
+Is Shallow: False
+Commits Behind Count: 0
+Diverged: False
+Pinned Commit: None
+2026-11-30 23:08:05,816 [git_deploy.py:log_repo_info()] - Git Repo led_effect Detected:
+Owner: ?
+Repository Name: ?
+Path: /home/klipper-pc/klipper-led_effect
+Remote: origin
+Branch: master
+Remote URL: https://github.com/julianschill/klipper-led_effect.git
+Recovery URL: https://github.com/julianschill/klipper-led_effect.git
+Current Commit SHA: ?
+Upstream Commit SHA: ?
+Current Version: ?
+Upstream Version: ?
+Rollback Commit: ?
+Rollback Branch: ?
+Rollback Version: ?
+Is Dirty: False
+Is Detached: False
+Is Shallow: False
+Commits Behind Count: 0
+Diverged: False
+Pinned Commit: None
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - PackageKit: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 25 Seconds
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - Git Repo moonraker: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 28 Seconds
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - Git Repo klipper: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 31 Seconds
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - Web Client mainsail: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 32 Seconds
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - Git Repo mainsail-config: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 35 Seconds
+2026-11-30 23:08:05,816 [base_deploy.py:log_info()] - Git Repo led_effect: Next refresh in: 6 Days, 23 Hours, 53 Minutes, 37 Seconds
+2026-11-30 23:08:05,831 [extensions.py:start_unix_server()] - Creating Unix Domain Socket at '/home/klipper-pc/printer_data/comms/moonraker.sock'
+2026-11-30 23:08:05,832 [server.py:start_server()] - Starting Moonraker on (0.0.0.0, 7125), Hostname: klipper-pc
+2026-11-30 23:08:05,833 [application.py:listen()] - SSL Certificate/Key not configured, aborting HTTPS Server startup
+2026-11-30 23:08:06,085 [klippy_connection.py:_do_connect()] - Klippy Connection Established
+2026-11-30 23:08:06,115 [server.py:add_log_rollover_item()] - 
+Systemd unit klipper.service:
+unit_name: klipper.service
+is_default: True
+manager: systemd
+Properties:
+**Requires=['-.mount', 'system.slice', 'sysinit.target']
+**After=['system.slice', 'systemd-journald.socket', 'sysinit.target', 'basic.target', '-.mount', 'network-online.target']
+**SupplementaryGroups=[]
+**EnvironmentFiles=/home/klipper-pc/printer_data/systemd/klipper.env
+**ExecStart=/home/klipper-pc/klippy-env/bin/python $KLIPPER_ARGS
+**WorkingDirectory=/home/klipper-pc/klipper
+**FragmentPath=/etc/systemd/system/klipper.service
+**Description=Klipper 3D Printer Firmware SV1
+**User=klipper-pc
+2026-11-30 23:08:06,369 [server.py:add_log_rollover_item()] - Klipper Version: v0.13.0-406-gbaf188bd-dirty
+2026-11-30 23:08:06,379 [klippy_connection.py:_request_initial_subscriptions()] - Webhooks Subscribed
+2026-11-30 23:08:06,379 [klippy_connection.py:_request_initial_subscriptions()] - GCode Output Subscribed
+2026-11-30 23:08:06,630 [job_state.py:_handle_started()] - Job state initialized: standby
+2026-11-30 23:08:06,895 [klippy_connection.py:_check_ready()] - Klippy ready
+2026-11-30 23:08:07,382 [data_store.py:_init_sensors()] - Configuring available sensors: ['temperature_sensor mcu_temp', 'temperature_sensor host_temp']
+2026-11-30 23:08:07,723 [announcements.py:_fetch_moonlight()] - Failed to update subscription 'moonraker': [Errno -3] Temporary failure in name resolution
+2026-11-30 23:08:09,736 [announcements.py:_fetch_moonlight()] - Failed to update subscription 'klipper': [Errno -3] Temporary failure in name resolution
+2026-11-30 23:09:04,905 [authorization.py:_check_trusted_connection()] - Trusted Connection Detected, IP: 10.42.0.1
+2026-11-30 23:09:04,907 [application.py:log_request()] - 101 GET /websocket (10.42.0.1) [_TRUSTED_USER_] 3.65ms
+2026-11-30 23:09:04,907 [websockets.py:open()] - Websocket Opened: ID: 124659325356224, Proxied: True, User Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:141.0) Gecko/20100101 Firefox/141.0, Host Name: 10.42.0.1
+2026-11-30 23:09:05,022 [websockets.py:_handle_identify()] - Websocket 124659325356224 Client Identified - Name: mainsail, Version: 2.14.0, Type: web
+2026-11-30 23:09:17,902 [klippy_apis.py:start_print()] - Requesting Job Start, filename = PaintFile.gcode
+2026-11-30 23:09:18,128 [job_state.py:_send_job_event()] - Job Started: PaintFile.gcode
+2026-11-30 23:13:30,287 [klippy_connection.py:_process_status_update()] - Klippy has shutdown
+2026-11-30 23:13:30,289 [proc_stats.py:_handle_shutdown()] - 
+Moonraker System Usage Statistics:
+System Time: 1796112780.883052, Usage: 1.26%, Memory: 55516 kB
+System Time: 1796112781.883430, Usage: 1.29%, Memory: 55516 kB
+System Time: 1796112782.883912, Usage: 1.26%, Memory: 55516 kB
+System Time: 1796112783.884046, Usage: 1.3%, Memory: 55516 kB
+System Time: 1796112784.884700, Usage: 1.27%, Memory: 55516 kB
+System Time: 1796112785.884459, Usage: 1.36%, Memory: 55516 kB
+System Time: 1796112786.886476, Usage: 1.66%, Memory: 55520 kB
+System Time: 1796112787.885243, Usage: 1.47%, Memory: 55520 kB
+System Time: 1796112788.885369, Usage: 1.33%, Memory: 55520 kB
+System Time: 1796112789.885292, Usage: 1.29%, Memory: 55520 kB
+System Time: 1796112790.886487, Usage: 1.26%, Memory: 55520 kB
+System Time: 1796112791.888380, Usage: 1.29%, Memory: 55520 kB
+System Time: 1796112792.887874, Usage: 1.25%, Memory: 55520 kB
+System Time: 1796112793.887972, Usage: 1.29%, Memory: 55520 kB
+System Time: 1796112794.887945, Usage: 1.25%, Memory: 55520 kB
+System Time: 1796112795.887797, Usage: 1.51%, Memory: 55520 kB
+System Time: 1796112796.890177, Usage: 2.08%, Memory: 55520 kB
+System Time: 1796112797.889673, Usage: 1.46%, Memory: 55520 kB
+System Time: 1796112798.890123, Usage: 1.25%, Memory: 55520 kB
+System Time: 1796112799.890435, Usage: 1.27%, Memory: 55520 kB
+System Time: 1796112800.891472, Usage: 1.25%, Memory: 55520 kB
+System Time: 1796112801.893510, Usage: 1.31%, Memory: 55520 kB
+System Time: 1796112802.891504, Usage: 1.12%, Memory: 55520 kB
+System Time: 1796112803.891634, Usage: 0.65%, Memory: 55520 kB
+System Time: 1796112804.893995, Usage: 0.98%, Memory: 55520 kB
+System Time: 1796112805.900018, Usage: 1.16%, Memory: 55520 kB
+System Time: 1796112806.891414, Usage: 1.21%, Memory: 55520 kB
+System Time: 1796112807.892348, Usage: 0.74%, Memory: 55520 kB
+System Time: 1796112808.892311, Usage: 0.69%, Memory: 55520 kB
+System Time: 1796112809.894452, Usage: 0.69%, Memory: 55520 kB
+CPU Temperature: 41.0
+2026-11-30 23:13:30,390 [common.py:build_error()] - JSON-RPC Request Error - Requested Method: printer.gcode.script, Code: 400, Message: Homing failed due to printer shutdown
+2026-11-30 23:13:45,846 [klippy_connection.py:_on_connection_closed()] - Klippy Connection Removed
+2026-11-30 23:13:47,107 [klippy_connection.py:_do_connect()] - Klippy Connection Established
+2026-11-30 23:13:47,902 [klippy_connection.py:_request_initial_subscriptions()] - Webhooks Subscribed
+2026-11-30 23:13:47,903 [klippy_connection.py:_request_initial_subscriptions()] - GCode Output Subscribed
+2026-11-30 23:13:47,906 [klippy_connection.py:_check_ready()] - 
+Can not update MCU 'mcu' config as it is shutdown
+Once the underlying issue is corrected, use the
+"FIRMWARE_RESTART" command to reset the firmware, reload the
+config, and restart the host software.
+Error configuring printer
+
+2026-11-30 23:14:04,985 [klippy_connection.py:_on_connection_closed()] - Klippy Connection Removed
+2026-11-30 23:14:06,244 [klippy_connection.py:_do_connect()] - Klippy Connection Established
+2026-11-30 23:14:07,298 [klippy_connection.py:_request_initial_subscriptions()] - Webhooks Subscribed
+2026-11-30 23:14:07,299 [klippy_connection.py:_request_initial_subscriptions()] - GCode Output Subscribed
+2026-11-30 23:14:07,549 [job_state.py:_handle_started()] - Job state initialized: standby
+2026-11-30 23:14:07,806 [klippy_connection.py:_check_ready()] - Klippy ready
+2026-11-30 23:14:08,303 [data_store.py:_init_sensors()] - Configuring available sensors: ['temperature_sensor mcu_temp', 'temperature_sensor host_temp']
+2026-11-30 23:14:16,379 [klippy_apis.py:start_print()] - Requesting Job Start, filename = testPaint(Revised version_Adachi).gcode
+2026-11-30 23:14:16,582 [job_state.py:_send_job_event()] - Job Started: testPaint(Revised version_Adachi).gcode
+2026-11-30 23:14:17,834 [klippy_connection.py:_process_status_update()] - Klippy has shutdown
+2026-11-30 23:14:17,837 [proc_stats.py:_handle_shutdown()] - 
+Moonraker System Usage Statistics:
+System Time: 1796112827.909394, Usage: 3.59%, Memory: 56132 kB
+System Time: 1796112828.901323, Usage: 1.88%, Memory: 56132 kB
+System Time: 1796112829.901863, Usage: 0.41%, Memory: 56132 kB
+System Time: 1796112830.904311, Usage: 0.54%, Memory: 56132 kB
+System Time: 1796112831.903544, Usage: 0.79%, Memory: 56132 kB
+System Time: 1796112832.905568, Usage: 0.68%, Memory: 56132 kB
+System Time: 1796112833.905416, Usage: 0.82%, Memory: 56132 kB
+System Time: 1796112834.903973, Usage: 0.98%, Memory: 56132 kB
+System Time: 1796112835.904345, Usage: 0.46%, Memory: 56132 kB
+System Time: 1796112836.908936, Usage: 1.32%, Memory: 56132 kB
+System Time: 1796112837.908333, Usage: 0.82%, Memory: 56132 kB
+System Time: 1796112838.911047, Usage: 1.0%, Memory: 56132 kB
+System Time: 1796112839.909346, Usage: 0.63%, Memory: 56132 kB
+System Time: 1796112840.906207, Usage: 0.97%, Memory: 56132 kB
+System Time: 1796112841.909283, Usage: 0.46%, Memory: 56132 kB
+System Time: 1796112842.906352, Usage: 0.93%, Memory: 56132 kB
+System Time: 1796112843.909411, Usage: 0.45%, Memory: 56132 kB
+System Time: 1796112844.907365, Usage: 0.96%, Memory: 56132 kB
+System Time: 1796112845.910658, Usage: 1.09%, Memory: 56132 kB
+System Time: 1796112846.913023, Usage: 4.16%, Memory: 56248 kB
+System Time: 1796112847.910643, Usage: 2.41%, Memory: 56252 kB
+System Time: 1796112848.912700, Usage: 1.24%, Memory: 56280 kB
+System Time: 1796112849.910202, Usage: 0.93%, Memory: 56280 kB
+System Time: 1796112850.914811, Usage: 0.83%, Memory: 56280 kB
+System Time: 1796112851.913189, Usage: 0.74%, Memory: 56280 kB
+System Time: 1796112852.912467, Usage: 1.03%, Memory: 56280 kB
+System Time: 1796112853.913375, Usage: 1.08%, Memory: 56280 kB
+System Time: 1796112854.915210, Usage: 1.26%, Memory: 56280 kB
+System Time: 1796112855.913415, Usage: 1.37%, Memory: 56280 kB
+System Time: 1796112856.913763, Usage: 2.34%, Memory: 56280 kB
+CPU Temperature: 42.0

@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 
 from klipper_sim import SimulationResult
+from palette_model import palette_mesh
 from workpiece_model import (
     DEFAULT_WORKPIECE,
     WorkpieceSpec,
@@ -86,6 +87,7 @@ def _build_html_payload(
             "Workpiece 3D (Cast Body)": 0.62,
             "Workpiece 3D (Machined Faces)": 0.78,
             "Workpiece 3D (Blue Purge Pad)": 0.78,
+            "Purge palette (CAD)": 0.85,
         }
         for m in raw_meshes:
             v = np.round(m["verts"].astype(float), 2)
@@ -133,6 +135,7 @@ def _build_html_payload(
         "r_center_mm": round(r_max, 3),
         "z_max_mm": round(float(max(55.0, sim.config.safe_z_max + 8.0)), 2),
         "show_workpiece_default": bool(show_workpiece),
+        "show_inner_roller": workpiece_spec.use_new_palette,
         "summary": summary,
         "mujoco": mujoco_report,
         "workpiece": {
@@ -879,6 +882,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
       workpiece: !!SIM.show_workpiece_default,
       outlines: !!SIM.show_workpiece_default,
       labels: !!SIM.show_workpiece_default,
+      roller: !!SIM.show_inner_roller,
       rig: true,
       pathClosed: true,
       pathOpen: true,
@@ -1227,6 +1231,9 @@ _HTML_TEMPLATE = r"""<!doctype html>
     { key: "nozzle", label: "Nozzle Tip & Z Drop Line", kind: "dot", color: "#38bdf8" },
     { key: "angleRay", label: "X=0° Mark / Active Angle Ray", kind: "line", color: "#f43f5e" }
   ];
+  if (SIM.show_inner_roller) {
+    legendDefs.push({ key: "roller", label: "Estimated Inner Roller Contact", kind: "dot", color: "#4ade80" });
+  }
   var legend3dEl = document.getElementById("legend-3d");
   var legendButtons = {};
   legendDefs.forEach(function(ld) {
@@ -1714,6 +1721,13 @@ _HTML_TEMPLATE = r"""<!doctype html>
     dotTip.renderOrder = 8;
     nozzleGroup.add(dotTip);
 
+    var rollerContact = new THREE.Mesh(
+      new THREE.SphereGeometry(2.1, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+    );
+    rollerContact.visible = false;
+    nozzleGroup.add(rollerContact);
+
     // Spray indicator ring when valve OPEN
     var sprayHaloMat = new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
     var sprayHalo = new THREE.Mesh(new THREE.RingGeometry(4.5, 8.5, 24), sprayHaloMat);
@@ -1986,6 +2000,13 @@ _HTML_TEMPLATE = r"""<!doctype html>
         rp[3] = rMax * Math.cos(rad);
         rp[4] = -rMax * Math.sin(rad);
         fixedRay.geometry.attributes.position.needsUpdate = true;
+      }
+
+      rollerContact.visible = state.layers.roller &&
+        Math.abs(st.y_mm - 111) < 0.01 && Math.abs(st.z_mm - 8) < 0.01;
+      if (rollerContact.visible) {
+        var contactAngle = state.mode === "machine" ? 0 : rad;
+        rollerContact.position.set(-20 * Math.cos(contactAngle), 20 * Math.sin(contactAngle), 0);
       }
 
       // Nozzle color & valve lever
@@ -2278,6 +2299,13 @@ def _draw_workpiece_2d_footprint(ax: Any, spec: WorkpieceSpec) -> None:
             hx, hy = polar_to_wp_xy(r_mid, bang)
             ax.add_patch(Circle((hx, hy), 4.8, facecolor="#0f172a", edgecolor="#64748b", lw=0.6, alpha=0.85, zorder=2))
 
+    if spec.use_new_palette:
+        from matplotlib.collections import PolyCollection
+
+        vertices, faces = palette_mesh()
+        ax.add_collection(PolyCollection(vertices[faces, :2], facecolor="#3b82f6", alpha=0.65, zorder=2))
+        return
+
     # Blue purge pad
     p = spec.purge_pad
     ax.add_patch(
@@ -2337,8 +2365,12 @@ def generate_summary_png(
             zorder=6,
         )
     ax0.set_aspect("equal", "box")
-    ax0.set_xlim(-r_max - 20, r_max + 20)
-    ax0.set_ylim(-r_max - 20, r_max + 20)
+    extent = r_max + 20
+    if show_workpiece and workpiece_spec.use_new_palette:
+        vertices, _ = palette_mesh()
+        extent = max(extent, float(np.abs(vertices[:, :2]).max()) + 8)
+    ax0.set_xlim(-extent, extent)
+    ax0.set_ylim(-extent, extent)
     ax0.set_xlabel("X_wp [mm]")
     ax0.set_ylabel("Y_wp [mm] (Purge at top = Worker-Image.jpeg)")
     ax0.set_title("Workpiece + Toolpath (color=Z mm)")

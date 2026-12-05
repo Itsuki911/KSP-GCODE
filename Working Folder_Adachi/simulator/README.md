@@ -70,8 +70,14 @@ python3 "Working Folder_Adachi/simulator/run_sim.py" "Working Folder_Adachi/sing
 python3 "Working Folder_Adachi/simulator/run_sim.py" "Working Folder_Adachi/testPaint_inner_ring_simulation.gcode" --no-mujoco
 ```
 
-### 坂付きpurge・inner修正版
+### 新パレットでの前処理とinner塗布
 
-`testPaint_finalReviced_simulation.gcode` は7度の仮想坂をX/Zで9往復し、innerではY131を使用します。独立した `14_purge_7deg_simulation_only.gcode` と合わせて `--all` に含まれます。青いpurge台は平面のままで、ローラー接触の検証はできません。
+`testPaint_finalReviced_simulation.gcode` は溝で4往復した後、バルブを閉じ、仕切りをZ47.250で越えて7°の坂で2往復してから塗布に移ります。溝の中心軌道はX276.5–286.5、Y5、Z19です。坂はX268–249、Y5で、勾配方向の水平距離56.97 mmに対してZが約7.00 mm上がります。折り返しはパレットの壁と仕切りから内側に置いています。
 
-`testPaint_finalReviced_machine.gcode` は同じ実行命令を持つマシン用候補ですが、寸法・原点・ローラー接触・干渉・エンドストップ・バルブ動作は未確認です。実機実行前に検証が必要です。重複表示を避けるため `--all` から除外します。
+添付図はmmとして読み取りました。全長143.2 mm、幅は位置により70.4–80.4 mm、溝側は約51 mm、リブ付きの坂は68.2 mmです。同名の `newpallet.stl` は長手方向の外接寸法が約144.9 mmです。HTMLにはSTL形状を表示し、MuJoCoでは0.75 mm格子の上面形状でノズルの干渉を検出します。STLのリブ面の勾配は約5°で、シミュレーション上は指定の7°に補正しています。
+
+パレットの取付位置は、X268を角度基準とし、STL座標から半径方向に42 mm外側、基部をZ13と仮定しています。この配置ではパレットがターンテーブルの外周から張り出します。実機では固定方法、側壁とヘッドのクリアランス、溝の接触高さと坂の実勾配を確認してください。
+
+innerはホルダーをY131からY111へ移動し、Z8でX0→360→0と回します。HTMLの緑の点は、ホルダーから20 mm内側にあると仮定したローラー接触位置です。MuJoCoの干渉判定はノズル形状を対象とし、ローラー本体と液面はモデル化していません。
+
+`testPaint_finalReviced_machine.gcode` は同じ実行命令を持つ実機用候補です。重複表示を避けるため `--all` ではシミュレーション版を表示します。

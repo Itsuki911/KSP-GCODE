@@ -11,5 +11,5 @@ This folder contains the independent G-code audit evidence, the revised full-cyc
 - [`testPaint_changes.md`](./testPaint_changes.md) — Summary of audit-driven edits applied to `testPaint.gcode` (Japanese).
 - [`audit/`](./audit/README.txt) — Independent audit scripts (`verify.py`, `validate_followup.py`), pre-revision snapshots (`*.before`), and JSON evidence (`evidence.json`, `followup_validation.json`).
 
-- [`testPaint_finalReviced_simulation.gcode`](./testPaint_finalReviced_simulation.gcode) — 7度の仮想坂とinner Y131を用いたシミュレーション候補。
-- [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 同じ実行命令を持つマシン用候補。実機寸法・干渉・ローラー接触・エンドストップ・バルブ動作の確認前には実行しないでください。
+- [`testPaint_finalReviced_simulation.gcode`](./testPaint_finalReviced_simulation.gcode) — 新パレットの溝を4往復し、7°の坂を2往復してから塗布します。innerはホルダーを20 mm外側に移し、正転と逆転で1周ずつ塗布します。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_simulation.html)
+- [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 同じ実行命令を持つ実機用候補。取付位置、Z基準、ローラー接触、干渉、エンドストップ、バルブ動作を実機で確認してから使用してください。

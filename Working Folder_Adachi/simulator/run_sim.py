@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 SIM_DIR = Path(__file__).resolve().parent
@@ -17,6 +18,7 @@ if str(SIM_DIR) not in sys.path:
 
 from klipper_sim import DEFAULT_PRINTER_CFG, load_machine_config, simulate_gcode
 from visualize import generate_index_html, generate_interactive_html, generate_summary_png
+from workpiece_model import DEFAULT_WORKPIECE
 
 
 def parse_args() -> argparse.Namespace:
@@ -137,6 +139,10 @@ def main() -> int:
         stem = gpath.stem
         mj_dict = None
         use_wp = not args.no_workpiece
+        uses_palette = "; PALETTE_MODEL: newpallet" in gpath.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines()
+        wp_spec = replace(DEFAULT_WORKPIECE, use_new_palette=uses_palette)
 
         if not args.no_mujoco:
             mj_rep = run_mujoco_headless(
@@ -145,6 +151,7 @@ def main() -> int:
                 workpiece_stl=args.workpiece_stl,
                 workpiece_scale=args.workpiece_scale,
                 workpiece_z_offset_mm=args.workpiece_z_offset_mm,
+                workpiece_spec=wp_spec,
             )
             mj_dict = mj_rep.to_dict()
             if not mj_rep.collision_free:
@@ -156,12 +163,14 @@ def main() -> int:
 
         if not args.no_html:
             html_path = args.out_dir / f"{stem}.html"
-            generate_interactive_html(sim, html_path, mujoco_report=mj_dict, show_workpiece=use_wp)
+            generate_interactive_html(sim, html_path, mujoco_report=mj_dict,
+                                      show_workpiece=use_wp, workpiece_spec=wp_spec)
             html_rel = html_path.name
 
         if not args.no_png:
             png_path = args.out_dir / f"{stem}_summary.png"
-            generate_summary_png(sim, png_path, mujoco_report=mj_dict, show_workpiece=use_wp)
+            generate_summary_png(sim, png_path, mujoco_report=mj_dict,
+                                 show_workpiece=use_wp, workpiece_spec=wp_spec)
             png_rel = png_path.name
 
         if not args.no_csv:
@@ -210,6 +219,7 @@ def main() -> int:
                 workpiece_stl=args.workpiece_stl,
                 workpiece_scale=args.workpiece_scale,
                 workpiece_z_offset_mm=args.workpiece_z_offset_mm,
+                workpiece_spec=wp_spec,
             )
 
     summary_json = args.out_dir / "simulation_summary.json"

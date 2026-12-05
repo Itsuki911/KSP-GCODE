@@ -20,7 +20,8 @@ import mujoco
 import numpy as np
 
 from klipper_sim import SimulationResult
-from workpiece_model import DEFAULT_WORKPIECE, build_mujoco_workpiece_xml
+from palette_model import palette_heightfield_xml
+from workpiece_model import DEFAULT_WORKPIECE, WorkpieceSpec, build_mujoco_workpiece_xml
 
 MODEL_XML_PATH = Path(__file__).resolve().parent / "ksp_machine.xml"
 
@@ -75,6 +76,7 @@ def build_mujoco_model(
     workpiece_stl: Path | None = None,
     workpiece_scale: float = 0.001,
     workpiece_z_offset_mm: float = 0.0,
+    workpiece_spec: WorkpieceSpec = DEFAULT_WORKPIECE,
 ) -> tuple[mujoco.MjModel, str]:
     """Load ksp_machine.xml and optionally attach parametric workpiece or custom STL."""
     xml = MODEL_XML_PATH.read_text(encoding="utf-8")
@@ -97,9 +99,14 @@ def build_mujoco_model(
         xml = xml.replace("<!-- WORKPIECE_PLACEHOLDER -->", wp_geom, 1)
         mode = f"stl:{workpiece_stl.name}"
     elif use_workpiece:
-        wp_xml = build_mujoco_workpiece_xml(DEFAULT_WORKPIECE)
-        xml = xml.replace("<!-- WORKPIECE_PLACEHOLDER -->", wp_xml, 1)
+        wp_xml = build_mujoco_workpiece_xml(workpiece_spec)
         mode = "parametric_worker_image"
+        if workpiece_spec.use_new_palette:
+            asset, geom = palette_heightfield_xml()
+            xml = xml.replace("  </asset>", f"    {asset}\n  </asset>", 1)
+            wp_xml = f"{wp_xml}\n      {geom}"
+            mode = "parametric_worker_image + palette_heightfield"
+        xml = xml.replace("<!-- WORKPIECE_PLACEHOLDER -->", wp_xml, 1)
 
     return mujoco.MjModel.from_xml_string(xml), mode
 
@@ -113,11 +120,14 @@ def _joint_indices(model: mujoco.MjModel) -> dict[str, tuple[int, int]]:
     return out
 
 
-def _workpiece_collidable_geoms(model: mujoco.MjModel) -> list[tuple[int, str]]:
+def _workpiece_distance_geoms(model: mujoco.MjModel) -> list[tuple[int, str]]:
     geoms: list[tuple[int, str]] = []
     for gid in range(model.ngeom):
         name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
-        if name.startswith("wp_") and model.geom_contype[gid] != 0:
+        # Height fields are checked via contacts. mj_geomDistance on a height
+        # field uses a convex approximation and can span over the open trough.
+        if (name.startswith("wp_") and model.geom_contype[gid] != 0
+                and model.geom_type[gid] != mujoco.mjtGeom.mjGEOM_HFIELD):
             geoms.append((gid, name))
     return geoms
 
@@ -128,6 +138,7 @@ def run_mujoco_headless(
     workpiece_stl: Path | None = None,
     workpiece_scale: float = 0.001,
     workpiece_z_offset_mm: float = 0.0,
+    workpiece_spec: WorkpieceSpec = DEFAULT_WORKPIECE,
 ) -> MuJoCoReport:
     """Replay SimulationResult through MuJoCo headlessly to verify clearances & dynamics."""
     model, wp_mode = build_mujoco_model(
@@ -136,6 +147,7 @@ def run_mujoco_headless(
         workpiece_stl=workpiece_stl,
         workpiece_scale=workpiece_scale,
         workpiece_z_offset_mm=workpiece_z_offset_mm,
+        workpiece_spec=workpiece_spec,
     )
     data = mujoco.MjData(model)
     jidx = _joint_indices(model)
@@ -143,7 +155,7 @@ def run_mujoco_headless(
     nozzle_tip_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "nozzle_tip")
     nozzle_body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "nozzle_body")
     platter_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "platter_top")
-    wp_geoms = _workpiece_collidable_geoms(model)
+    wp_geoms = _workpiece_distance_geoms(model)
 
     n = len(sim.t)
     qx = np.deg2rad(sim.x_deg)
@@ -306,6 +318,7 @@ def launch_mujoco_viewer(
     workpiece_stl: Path | None = None,
     workpiece_scale: float = 0.001,
     workpiece_z_offset_mm: float = 0.0,
+    workpiece_spec: WorkpieceSpec = DEFAULT_WORKPIECE,
 ) -> None:
     """Launch interactive 3D MuJoCo GUI viewer with 3D workpiece + live toolpath lines."""
     import mujoco.viewer
@@ -316,6 +329,7 @@ def launch_mujoco_viewer(
         workpiece_stl=workpiece_stl,
         workpiece_scale=workpiece_scale,
         workpiece_z_offset_mm=workpiece_z_offset_mm,
+        workpiece_spec=workpiece_spec,
     )
     data = mujoco.MjData(model)
     jidx = _joint_indices(model)

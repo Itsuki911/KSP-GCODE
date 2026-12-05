@@ -24,6 +24,8 @@ from typing import Any
 
 import numpy as np
 
+from palette_model import palette_mesh
+
 
 @dataclass(frozen=True)
 class BoltBoss:
@@ -116,6 +118,7 @@ class WorkpieceSpec:
         color_hex="#60a5fa",
         rgba_mj=(0.28, 0.56, 0.88, 0.82),
     )
+    use_new_palette: bool = False
 
 
 DEFAULT_WORKPIECE = WorkpieceSpec()
@@ -245,11 +248,15 @@ def build_plotly_workpiece_meshes(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> li
         )
     mach_v, mach_f = _merge_meshes(machined_parts)
 
-    # Group 3: Blue purge cloth pad
-    p = spec.purge_pad
-    purge_v, purge_f = _mesh_annular_sector(
-        p.r_in_mm, p.r_out_mm, p.theta_start_deg, p.theta_end_deg, p.z_base_mm, p.z_top_mm, n_arc=14
-    )
+    if spec.use_new_palette:
+        purge_v, purge_f = palette_mesh()
+        palette_name = "Purge palette (CAD)"
+    else:
+        p = spec.purge_pad
+        purge_v, purge_f = _mesh_annular_sector(
+            p.r_in_mm, p.r_out_mm, p.theta_start_deg, p.theta_end_deg, p.z_base_mm, p.z_top_mm, n_arc=14
+        )
+        palette_name = "Workpiece 3D (Blue Purge Pad)"
 
     return [
         {
@@ -267,7 +274,7 @@ def build_plotly_workpiece_meshes(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> li
             "opacity": 0.42,
         },
         {
-            "name": "Workpiece 3D (Blue Purge Pad)",
+            "name": palette_name,
             "verts": purge_v,
             "faces": purge_f,
             "color": "#60a5fa",
@@ -317,7 +324,8 @@ def build_workpiece_wireframe_lines(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> 
             hx, hy = polar_to_wp_xy(r_mid, ang)
             add_ring(4.8, pad.z_top_mm, n=14, cx=hx, cy=hy)
 
-    add_sector_top(spec.purge_pad, n=16)
+    if not spec.use_new_palette:
+        add_sector_top(spec.purge_pad, n=16)
     return xs, ys, zs
 
 
@@ -334,9 +342,14 @@ def build_workpiece_labels(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> list[tupl
         r_mid = 0.5 * (pad.r_in_mm + pad.r_out_mm)
         lx, ly = polar_to_wp_xy(r_mid, mid_ang)
         labels.append((f"{pad.label} (Z15)", lx, ly, pad.z_top_mm + 1.8))
-    p = spec.purge_pad
-    px, py = polar_to_wp_xy(0.5 * (p.r_in_mm + p.r_out_mm), 0.5 * (p.theta_start_deg + p.theta_end_deg))
-    labels.append(("Purge (Z17)", px, py, p.z_top_mm + 1.8))
+    if spec.use_new_palette:
+        for label, angle, z in (("Groove", 283, 20), ("7° Ramp", 258, 41)):
+            px, py = polar_to_wp_xy(175, angle)
+            labels.append((label, px, py, z))
+    else:
+        p = spec.purge_pad
+        px, py = polar_to_wp_xy(0.5 * (p.r_in_mm + p.r_out_mm), 0.5 * (p.theta_start_deg + p.theta_end_deg))
+        labels.append(("Purge (Z17)", px, py, p.z_top_mm + 1.8))
     return labels
 
 
@@ -426,6 +439,10 @@ def build_mujoco_workpiece_xml(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> str:
 
     add_arc_pad_geoms(spec.raised_pads[0], "raised1", n_boxes=5)
     add_arc_pad_geoms(spec.raised_pads[1], "raised2", n_boxes=3)
+    if spec.use_new_palette:
+        lines.append("      </body>")
+        return "\n".join(lines)
+
     add_arc_pad_geoms(spec.purge_pad, "purge", n_boxes=3)
 
     # Support block under the blue purge pad (visual)

@@ -15,3 +15,4 @@ This folder contains the independent G-code audit evidence, the revised full-cyc
 - [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 上記一つ前の版と同じ実行命令を持つ実機用候補。取付位置、Z基準、ローラー接触、干渉、エンドストップ、バルブ動作を実機で確認してから使用してください。
 - [`testPaint_finalReviced_v2_simulation.gcode`](./testPaint_finalReviced_v2_simulation.gcode) — 2026-12-08 改訂版。実測寸法と先端から内側へ 20 mm 伸びる L 字型ローラーを反映し、トレイ（溝・7°坂）・C1〜C5・Raised 1/2・Inner の全箇所を干渉ゼロ（最小クリアランス +1.00 mm）で塗布するよう Y/Z を合わせた候補。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_v2_simulation.html)
 - [`testPaint_finalReviced_v2_machine.gcode`](./testPaint_finalReviced_v2_machine.gcode) — 上記 v2 と同じ実行命令を持つ実機用候補。実機での位置・Z基準・干渉確認後に使用してください。
+- [`dimension_safety_check.md`](./dimension_safety_check.md) — 実測寸法の整合性・安全稼働検証レポート（5つの問題点と実機稼働前チェックリスト）。

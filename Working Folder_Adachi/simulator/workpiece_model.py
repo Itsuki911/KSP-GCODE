@@ -11,10 +11,16 @@ Coordinate convention (turntable-fixed workpiece frame, mm):
      with a +Z CCW turntable hinge in MuJoCo so every feature passes directly
      beneath the nozzle at world (r, 0, Z) when G-code commands (X, Y, Z).)
 
-All heights are parametric approximations derived from Worker-Image.jpeg and
-the working Z heights in testPaint.gcode (top coating faces set 1.0 mm below
-working Z to provide realistic visual reference without false collisions;
-NOT a certified CAD drawing for physical collision sign-off).
+Plan dimensions follow the hand measurements of the real workpiece
+(Your_paragraph_text-2.pdf, 2026-12): diameter 170 mm, inner rim r=50 mm with
+12 mm thickness, four 20 mm corner circles (left-right 140 mm, top-bottom
+163 mm, diagonal 205 mm -> least-squares radius 105 mm), one 14 mm circle at
+the edge, a 60 mm two-screw and a 35 mm one-screw rectangle (11 mm high), and
+workpiece top 30 mm below the roller bottom. The 30 mm is assumed to be measured
+with the head at the Z home position (Z47.250), so the workpiece top is Z17.25.
+Angular positions remain the G-code feature centres. Rectangle radial widths and
+the radial position of the edge circle are estimated from the sketch.
+NOT a certified CAD drawing for physical collision sign-off.
 """
 from __future__ import annotations
 
@@ -24,7 +30,32 @@ from typing import Any
 
 import numpy as np
 
+from palette_model import BASE_Z_MM as PALETTE_BASE_Z_MM
+from palette_model import RADIAL_SHIFT_MM as PALETTE_RADIAL_SHIFT_MM
 from palette_model import palette_mesh
+
+# --- Measured real-workpiece dimensions (mm) ---------------------------------
+Z_HOME_MM = 47.25
+ROLLER_TO_WORKPIECE_TOP_MM = 30.0          # "Workpiece top to roller bottom" at Z home
+WORKPIECE_TOP_Z_MM = Z_HOME_MM - ROLLER_TO_WORKPIECE_TOP_MM  # 17.25
+WORKPIECE_RADIUS_MM = 170.0 / 2.0
+INNER_RIM_R_OUT_MM = 50.0
+INNER_RIM_THICKNESS_MM = 12.0
+CORNER_CIRCLE_DIA_MM = 20.0
+# Least-squares radius from 140 (L-R), 163 (T-B) and 205 (diagonal) mm chords
+# with the G-code angles 47/130/226.5/309 deg.
+CORNER_CIRCLE_R_MM = 105.0
+EDGE_CIRCLE_DIA_MM = 14.0
+EDGE_CIRCLE_R_MM = 96.0                    # estimated from the sketch
+RECT_HEIGHT_MM = 11.0
+RECT_CENTER_R_MM = 65.0                    # estimated: between rim (50) and edge (85)
+TWO_SCREW_RECT = (60.0, 25.0)              # (tangential length measured, radial width estimated)
+ONE_SCREW_RECT = (35.0, 20.0)
+
+
+def _rect_span(center_deg: float, length_mm: float) -> tuple[float, float]:
+    half = math.degrees(0.5 * length_mm / RECT_CENTER_R_MM)
+    return center_deg - half, center_deg + half
 
 
 @dataclass(frozen=True)
@@ -53,52 +84,52 @@ class RaisedArcPad:
 
 @dataclass(frozen=True)
 class WorkpieceSpec:
-    # Main cast housing body (dark grey cast metal in Worker-Image.jpeg)
-    body_r_in_mm: float = 58.0
-    body_r_out_mm: float = 118.0
-    body_z_top_mm: float = 7.0
+    # Main workpiece disk (measured diameter 170 mm, top 30 mm below roller at Z home)
+    body_r_in_mm: float = INNER_RIM_R_OUT_MM
+    body_r_out_mm: float = WORKPIECE_RADIUS_MM
+    body_z_top_mm: float = WORKPIECE_TOP_Z_MM
 
-    # Machined central silver bearing ring + stepped inner bore
-    inner_ring_r_in_mm: float = 40.0
-    inner_ring_r_out_mm: float = 58.0
-    inner_ring_z_top_mm: float = 7.0
-    inner_step_r_in_mm: float = 24.0
-    inner_step_r_out_mm: float = 40.0
-    inner_step_z_top_mm: float = 3.5
+    # Inner circle rim (measured r=50 mm, rim thickness 12 mm) + face inside the rim
+    inner_ring_r_in_mm: float = INNER_RIM_R_OUT_MM - INNER_RIM_THICKNESS_MM
+    inner_ring_r_out_mm: float = INNER_RIM_R_OUT_MM
+    inner_ring_z_top_mm: float = WORKPIECE_TOP_Z_MM
+    inner_step_r_in_mm: float = 0.0
+    inner_step_r_out_mm: float = INNER_RIM_R_OUT_MM - INNER_RIM_THICKNESS_MM
+    inner_step_z_top_mm: float = WORKPIECE_TOP_Z_MM
 
-    # 5 outer machined bolt bosses (Circles 1-5 in testPaint.gcode: Z_work=6 mm)
+    # 4 corner circles (20 mm) + 1 edge circle (14 mm) = Circles 1-5 in the G-code
     bolt_bosses: tuple[BoltBoss, ...] = (
-        BoltBoss("C1", 47.0, 135.0, z_top_mm=5.0),
-        BoltBoss("C2", 88.0, 135.0, z_top_mm=5.0),
-        BoltBoss("C3", 130.0, 135.0, z_top_mm=5.0),
-        BoltBoss("C4", 226.5, 133.0, z_top_mm=5.0),
-        BoltBoss("C5", 309.0, 133.0, z_top_mm=5.0),
+        BoltBoss("C1", 47.0, CORNER_CIRCLE_R_MM, CORNER_CIRCLE_DIA_MM / 2, 4.0, WORKPIECE_TOP_Z_MM),
+        BoltBoss("C2", 88.0, EDGE_CIRCLE_R_MM, EDGE_CIRCLE_DIA_MM / 2, 3.0, WORKPIECE_TOP_Z_MM),
+        BoltBoss("C3", 130.0, CORNER_CIRCLE_R_MM, CORNER_CIRCLE_DIA_MM / 2, 4.0, WORKPIECE_TOP_Z_MM),
+        BoltBoss("C4", 226.5, CORNER_CIRCLE_R_MM, CORNER_CIRCLE_DIA_MM / 2, 4.0, WORKPIECE_TOP_Z_MM),
+        BoltBoss("C5", 309.0, CORNER_CIRCLE_R_MM, CORNER_CIRCLE_DIA_MM / 2, 4.0, WORKPIECE_TOP_Z_MM),
     )
 
-    # 2 elevated machined raised pads (Y77 -> r=103 mm, Z_work=16 mm)
+    # 2 rectangles, 11 mm high on the workpiece top
     raised_pads: tuple[RaisedArcPad, ...] = (
-        # Raised Section 1: larger 2-hole kidney-shaped pad (X30..95)
+        # Raised Section 1: two-screw rectangle, 60 mm long (X30..95)
         RaisedArcPad(
             label="Raised 1",
-            theta_start_deg=36.0,
-            theta_end_deg=88.0,
-            r_in_mm=89.0,
-            r_out_mm=115.0,
-            z_base_mm=7.0,
-            z_top_mm=15.0,
+            theta_start_deg=_rect_span(62.0, TWO_SCREW_RECT[0])[0],
+            theta_end_deg=_rect_span(62.0, TWO_SCREW_RECT[0])[1],
+            r_in_mm=RECT_CENTER_R_MM - TWO_SCREW_RECT[1] / 2,
+            r_out_mm=RECT_CENTER_R_MM + TWO_SCREW_RECT[1] / 2,
+            z_base_mm=WORKPIECE_TOP_Z_MM,
+            z_top_mm=WORKPIECE_TOP_Z_MM + RECT_HEIGHT_MM,
             bolt_angles_deg=(49.0, 75.0),
             color_hex="#cbd5e1",
             rgba_mj=(0.78, 0.82, 0.87, 0.88),
         ),
-        # Raised Section 2: smaller 1-hole pad (X250..295, in front of blue purge cloth)
+        # Raised Section 2: one-screw rectangle, 35 mm long (X250..295, tray side)
         RaisedArcPad(
             label="Raised 2",
-            theta_start_deg=258.0,
-            theta_end_deg=288.0,
-            r_in_mm=90.0,
-            r_out_mm=115.0,
-            z_base_mm=7.0,
-            z_top_mm=15.0,
+            theta_start_deg=_rect_span(273.0, ONE_SCREW_RECT[0])[0],
+            theta_end_deg=_rect_span(273.0, ONE_SCREW_RECT[0])[1],
+            r_in_mm=RECT_CENTER_R_MM - ONE_SCREW_RECT[1] / 2,
+            r_out_mm=RECT_CENTER_R_MM + ONE_SCREW_RECT[1] / 2,
+            z_base_mm=WORKPIECE_TOP_Z_MM,
+            z_top_mm=WORKPIECE_TOP_Z_MM + RECT_HEIGHT_MM,
             bolt_angles_deg=(273.0,),
             color_hex="#cbd5e1",
             rgba_mj=(0.78, 0.82, 0.87, 0.88),
@@ -332,7 +363,7 @@ def build_workpiece_wireframe_lines(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> 
 def build_workpiece_labels(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> list[tuple[str, float, float, float]]:
     """Return subtle 3D callout labels (text, x_mm, y_mm, z_mm)."""
     labels: list[tuple[str, float, float, float]] = [
-        ("Inner (Z7)", 0.0, 0.0, spec.inner_ring_z_top_mm + 1.5),
+        (f"Inner (Z{spec.inner_ring_z_top_mm:g})", 0.0, 0.0, spec.inner_ring_z_top_mm + 1.5),
     ]
     for b in spec.bolt_bosses:
         lx, ly = polar_to_wp_xy(b.r_mm + 17.0, b.theta_deg)
@@ -341,10 +372,13 @@ def build_workpiece_labels(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> list[tupl
         mid_ang = 0.5 * (pad.theta_start_deg + pad.theta_end_deg)
         r_mid = 0.5 * (pad.r_in_mm + pad.r_out_mm)
         lx, ly = polar_to_wp_xy(r_mid, mid_ang)
-        labels.append((f"{pad.label} (Z15)", lx, ly, pad.z_top_mm + 1.8))
+        labels.append((f"{pad.label} (Z{pad.z_top_mm:g})", lx, ly, pad.z_top_mm + 1.8))
     if spec.use_new_palette:
-        for label, angle, z in (("Groove", 283, 20), ("7° Ramp", 258, 41)):
-            px, py = polar_to_wp_xy(175, angle)
+        # Original layout: groove at r175, base Z13; follow the measured placement.
+        r_label = 175.0 + (PALETTE_RADIAL_SHIFT_MM - 42.0)
+        dz = PALETTE_BASE_Z_MM - 13.0
+        for label, angle, z in (("Groove", 283, 20 + dz), ("7° Ramp", 258, 41 + dz)):
+            px, py = polar_to_wp_xy(r_label, angle)
             labels.append((label, px, py, z))
     else:
         p = spec.purge_pad

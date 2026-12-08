@@ -8,8 +8,12 @@ import numpy as np
 
 # X268 aligns the palette's CAD longitudinal origin with the tool.
 ANGLE_DEG = -268.0
-RADIAL_SHIFT_MM = 42.0
-BASE_Z_MM = 13.0
+# Measured: tray (far) edge to workpiece centre = 180 mm. The CAD outer edge is
+# at local radial 179.404 mm, so the shift is 0.596 mm (was 42 mm).
+TRAY_EDGE_TO_CENTER_MM = 180.0
+RADIAL_SHIFT_MM = TRAY_EDGE_TO_CENTER_MM - 179.404
+# Real tray is 20 mm lower than the former Z13 assumption.
+BASE_Z_MM = 13.0 - 20.0
 
 
 @lru_cache(maxsize=1)
@@ -46,7 +50,9 @@ def palette_heightfield_xml() -> tuple[str, str]:
     lo = np.floor(vertices[:, :2].min(axis=0) / spacing).astype(int) - 1
     hi = np.ceil(vertices[:, :2].max(axis=0) / spacing).astype(int) + 1
     cols, rows = hi - lo + 1
-    heights = np.zeros((rows, cols))
+    # The tray may sit below the platter top (Z<0); measure heights from its base.
+    z0 = float(vertices[:, 2].min())
+    heights = np.full((rows, cols), z0)
     for triangle in vertices[faces]:
         a, b, c = triangle
         u, v = b - a, c - a
@@ -65,8 +71,9 @@ def palette_heightfield_xml() -> tuple[str, str]:
         x0, y0 = first - lo
         x1, y1 = last - lo + 1
         patch = heights[y0:y1, x0:x1]
-        np.maximum(patch, np.where(inside, a[2] + p * u[2] + q * v[2], 0), out=patch)
+        np.maximum(patch, np.where(inside, a[2] + p * u[2] + q * v[2], z0), out=patch)
 
+    heights -= z0
     height = heights.max()
     half_x, half_y = (hi - lo) * spacing / 2000
     center_x, center_y = (hi + lo) * spacing / 2000
@@ -80,7 +87,7 @@ def palette_heightfield_xml() -> tuple[str, str]:
     )
     geom = (
         f'<geom name="wp_palette" type="hfield" hfield="palette_surface" '
-        f'pos="{center_x * c - center_y * s} {center_x * s + center_y * c} 0" '
+        f'pos="{center_x * c - center_y * s} {center_x * s + center_y * c} {z0 / 1000}" '
         f'euler="0 0 {angle}" rgba="0.24 0.45 0.63 1" contype="1" conaffinity="1"/>'
     )
     return asset, geom

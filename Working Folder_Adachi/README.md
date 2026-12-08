@@ -12,4 +12,5 @@ This folder contains the independent G-code audit evidence, the revised full-cyc
 - [`audit/`](./audit/README.txt) — Independent audit scripts (`verify.py`, `validate_followup.py`), pre-revision snapshots (`*.before`), and JSON evidence (`evidence.json`, `followup_validation.json`).
 
 - [`testPaint_finalReviced_simulation.gcode`](./testPaint_finalReviced_simulation.gcode) — 新パレットの溝を4往復し、7°の坂を2往復してから塗布します。innerはホルダーを20 mm外側に移し、正転と逆転で1周ずつ塗布します。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_simulation.html)
+  - 2026-12-08: 実測寸法をシミュレーションに反映しました。トレイ部分はZを20 mm下げ（溝はZ0で止める）、print部分は20 mm上げています（Z47.250が上限）。詳細とYのずれは [simulator/README.md](./simulator/README.md#実測寸法の反映2026-12-08) を参照してください。
 - [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 同じ実行命令を持つ実機用候補。取付位置、Z基準、ローラー接触、干渉、エンドストップ、バルブ動作を実機で確認してから使用してください。

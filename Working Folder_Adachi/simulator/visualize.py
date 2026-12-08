@@ -882,7 +882,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
       workpiece: !!SIM.show_workpiece_default,
       outlines: !!SIM.show_workpiece_default,
       labels: !!SIM.show_workpiece_default,
-      roller: !!SIM.show_inner_roller,
+      roller: true,
       rig: true,
       pathClosed: true,
       pathOpen: true,
@@ -1229,11 +1229,9 @@ _HTML_TEMPLATE = r"""<!doctype html>
     { key: "pathClosed", label: "Path (Valve CLOSED)", kind: "line", color: "#38bdf8" },
     { key: "pathOpen", label: "Path (Valve OPEN / Coating)", kind: "line", color: "#ff6b00" },
     { key: "nozzle", label: "Nozzle Tip & Z Drop Line", kind: "dot", color: "#38bdf8" },
-    { key: "angleRay", label: "X=0° Mark / Active Angle Ray", kind: "line", color: "#f43f5e" }
+    { key: "angleRay", label: "X=0° Mark / Active Angle Ray", kind: "line", color: "#f43f5e" },
+    { key: "roller", label: "L-Shaped Roller (20 mm)", kind: "box", color: "#4ade80" }
   ];
-  if (SIM.show_inner_roller) {
-    legendDefs.push({ key: "roller", label: "Estimated Inner Roller Contact", kind: "dot", color: "#4ade80" });
-  }
   var legend3dEl = document.getElementById("legend-3d");
   var legendButtons = {};
   legendDefs.forEach(function(ld) {
@@ -1721,12 +1719,35 @@ _HTML_TEMPLATE = r"""<!doctype html>
     dotTip.renderOrder = 8;
     nozzleGroup.add(dotTip);
 
-    var rollerContact = new THREE.Mesh(
-      new THREE.SphereGeometry(2.1, 16, 16),
+    // 20 mm L-shaped horizontal roller extending radially inward (-X), bottom tangent at z = 0
+    var rollerGroup = new THREE.Group();
+    var rollerMat = new THREE.MeshPhongMaterial({ color: 0x22c55e, emissive: 0x14532d, shininess: 60 });
+    var rollerCylGeo = new THREE.CylinderGeometry(4.0, 4.0, 20.0, 20);
+    rollerCylGeo.rotateZ(Math.PI / 2); // Align cylinder axis along X
+    var rollerCyl = new THREE.Mesh(rollerCylGeo, rollerMat);
+    rollerCyl.position.set(-10.0, 0, 4.0);
+    rollerGroup.add(rollerCyl);
+
+    // L-corner elbow connecting vertical shaft to horizontal roller
+    var rollerElbow = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), rollerMat);
+    rollerElbow.position.set(0, 0, 4.0);
+    rollerGroup.add(rollerElbow);
+
+    // Bottom contact strip (20 mm wide footprint at z = 0) & inner tip marker at (-20, 0, 0)
+    var rollerFoot = new THREE.Mesh(
+      new THREE.BoxGeometry(20.0, 1.4, 0.8),
       new THREE.MeshBasicMaterial({ color: 0x4ade80 })
     );
-    rollerContact.visible = false;
-    nozzleGroup.add(rollerContact);
+    rollerFoot.position.set(-10.0, 0, 0.4);
+    rollerGroup.add(rollerFoot);
+
+    var rollerTipDot = new THREE.Mesh(
+      new THREE.SphereGeometry(1.8, 14, 14),
+      new THREE.MeshBasicMaterial({ color: 0x86efac })
+    );
+    rollerTipDot.position.set(-20.0, 0, 0);
+    rollerGroup.add(rollerTipDot);
+    nozzleGroup.add(rollerGroup);
 
     // Spray indicator ring when valve OPEN
     var sprayHaloMat = new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
@@ -2002,11 +2023,9 @@ _HTML_TEMPLATE = r"""<!doctype html>
         fixedRay.geometry.attributes.position.needsUpdate = true;
       }
 
-      rollerContact.visible = state.layers.roller &&
-        Math.abs(st.y_mm - 111) < 0.01 && Math.abs(st.z_mm - 8) < 0.01;
-      if (rollerContact.visible) {
-        var contactAngle = state.mode === "machine" ? 0 : rad;
-        rollerContact.position.set(-20 * Math.cos(contactAngle), 20 * Math.sin(contactAngle), 0);
+      rollerGroup.visible = state.layers.nozzle && state.layers.roller;
+      if (rollerGroup.visible) {
+        rollerGroup.rotation.z = state.mode === "machine" ? 0 : -rad;
       }
 
       // Nozzle color & valve lever

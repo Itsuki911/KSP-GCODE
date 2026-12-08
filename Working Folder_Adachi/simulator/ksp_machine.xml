@@ -92,9 +92,12 @@
         <joint name="head_z" type="slide" axis="0 0 1" range="-0.005 0.065" damping="0.5"/>
         <inertial pos="0 0 0.045" mass="0.45" diaginertia="0.0005 0.0005 0.0005"/>
 
-        <!-- Collidable nozzle tip: bottom face at local z=0.000, top at z=0.024 -->
-        <geom name="nozzle_tip" type="cylinder" pos="0 0 0.012" size="0.0035 0.012"
+        <!-- Collidable nozzle tip (vertical connection): bottom at local z=0.004, top at z=0.024 -->
+        <geom name="nozzle_tip" type="cylinder" pos="0 0 0.014" size="0.0035 0.010"
               material="nozzle_mat" contype="1" conaffinity="1"/>
+        <!-- 20 mm L-shaped horizontal roller extending radially inward (-X), bottom at local z=0.000 -->
+        <geom name="roller_bar" type="cylinder" pos="-0.010 0 0.004" euler="0 1.5707963 0"
+              size="0.004 0.010" rgba="0.20 0.85 0.45 1" contype="1" conaffinity="1"/>
         <!-- Upper nozzle manifold (collidable cylinder - avoids MuJoCo box-box mj_geomDistance edge case) -->
         <geom name="nozzle_body" type="cylinder" pos="0 0 0.044" size="0.014 0.020"
               material="carriage_mat" contype="1" conaffinity="1"/>

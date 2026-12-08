@@ -11,6 +11,7 @@ This folder contains the independent G-code audit evidence, the revised full-cyc
 - [`testPaint_changes.md`](./testPaint_changes.md) — Summary of audit-driven edits applied to `testPaint.gcode` (Japanese).
 - [`audit/`](./audit/README.txt) — Independent audit scripts (`verify.py`, `validate_followup.py`), pre-revision snapshots (`*.before`), and JSON evidence (`evidence.json`, `followup_validation.json`).
 
-- [`testPaint_finalReviced_simulation.gcode`](./testPaint_finalReviced_simulation.gcode) — 新パレットの溝を4往復し、7°の坂を2往復してから塗布します。innerはホルダーを20 mm外側に移し、正転と逆転で1周ずつ塗布します。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_simulation.html)
-  - 2026-12-08: 実測寸法をシミュレーションに反映しました。トレイ部分はZを20 mm下げ（溝はZ0で止める）、print部分は20 mm上げています（Z47.250が上限）。詳細とYのずれは [simulator/README.md](./simulator/README.md#実測寸法の反映2026-12-08) を参照してください。
-- [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 同じ実行命令を持つ実機用候補。取付位置、Z基準、ローラー接触、干渉、エンドストップ、バルブ動作を実機で確認してから使用してください。
+- [`testPaint_finalReviced_simulation.gcode`](./testPaint_finalReviced_simulation.gcode) — 一つ前の版（`c32c342`）。新パレットの溝を4往復し、7°の坂を2往復してから塗布します。innerはホルダーを20 mm外側に移し、正転と逆転で1周ずつ塗布します。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_simulation.html)
+- [`testPaint_finalReviced_machine.gcode`](./testPaint_finalReviced_machine.gcode) — 上記一つ前の版と同じ実行命令を持つ実機用候補。取付位置、Z基準、ローラー接触、干渉、エンドストップ、バルブ動作を実機で確認してから使用してください。
+- [`testPaint_finalReviced_v2_simulation.gcode`](./testPaint_finalReviced_v2_simulation.gcode) — 2026-12-08 改訂版。実測寸法と先端から内側へ 20 mm 伸びる L 字型ローラーを反映し、トレイ（溝・7°坂）・C1〜C5・Raised 1/2・Inner の全箇所を干渉ゼロ（最小クリアランス +1.00 mm）で塗布するよう Y/Z を合わせた候補。[シミュレーションを開く](./simulator/output/testPaint_finalReviced_v2_simulation.html)
+- [`testPaint_finalReviced_v2_machine.gcode`](./testPaint_finalReviced_v2_machine.gcode) — 上記 v2 と同じ実行命令を持つ実機用候補。実機での位置・Z基準・干渉確認後に使用してください。

@@ -154,6 +154,8 @@ def run_mujoco_headless(
 
     nozzle_tip_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "nozzle_tip")
     nozzle_body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "nozzle_body")
+    roller_bar_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "roller_bar")
+    tool_geom_ids = tuple(gid for gid in (nozzle_tip_id, nozzle_body_id, roller_bar_id) if gid >= 0)
     platter_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "platter_top")
     wp_geoms = _workpiece_distance_geoms(model)
 
@@ -202,20 +204,20 @@ def run_mujoco_headless(
         data.qacc[jidx["ball_valve"][1]] = 0.0
         mujoco.mj_inverse(model, data)
 
-        # Count only nozzle-vs-platter/workpiece contacts (ignore internal turntable mounts)
+        # Count only tool (nozzle + 20 mm L-roller) vs platter/workpiece contacts
         nozzle_contacts = 0
         for ci in range(data.ncon):
             con = data.contact[ci]
             g1, g2 = int(con.geom1), int(con.geom2)
-            if g1 in (nozzle_tip_id, nozzle_body_id) or g2 in (nozzle_tip_id, nozzle_body_id):
+            if g1 in tool_geom_ids or g2 in tool_geom_ids:
                 nozzle_contacts += 1
         if nozzle_contacts > 0:
             contact_samples += 1
             max_contacts = max(max_contacts, nozzle_contacts)
 
         d_bed = min(
-            mujoco.mj_geomDistance(model, data, nozzle_tip_id, platter_id, 1.0, None),
-            mujoco.mj_geomDistance(model, data, nozzle_body_id, platter_id, 1.0, None),
+            mujoco.mj_geomDistance(model, data, tid, platter_id, 1.0, None)
+            for tid in tool_geom_ids
         )
         if d_bed < min_bed_m:
             min_bed_m = float(d_bed)
@@ -224,8 +226,8 @@ def run_mujoco_headless(
         if wp_geoms and min_wp_m is not None:
             for gid, gname in wp_geoms:
                 d_g = min(
-                    mujoco.mj_geomDistance(model, data, nozzle_tip_id, gid, 1.0, None),
-                    mujoco.mj_geomDistance(model, data, nozzle_body_id, gid, 1.0, None),
+                    mujoco.mj_geomDistance(model, data, tid, gid, 1.0, None)
+                    for tid in tool_geom_ids
                 )
                 if d_g < min_wp_m:
                     min_wp_m = float(d_g)

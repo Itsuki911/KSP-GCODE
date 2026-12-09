@@ -26,6 +26,7 @@ ADACHI_DIR = SIM_DIR.parent
 ROOT = ADACHI_DIR.parent
 DEFAULT_PRINTER_CFG = ROOT / "printer_data" / "config" / "printer.cfg"
 DEFAULT_ROLLER_WIDTH_MM = 20.0
+DEFAULT_ROLLER_DIAMETER_MM = 8.0
 
 
 @dataclass
@@ -282,6 +283,8 @@ class SimulationResult:
     valve_open: np.ndarray = field(repr=False, default_factory=lambda: np.zeros(0, dtype=bool))
     seg_kind: list[str] = field(repr=False, default_factory=list)
     roller_width_mm: float = DEFAULT_ROLLER_WIDTH_MM
+    roller_outboard_mm: float = 0.0
+    roller_diameter_mm: float = DEFAULT_ROLLER_DIAMETER_MM
 
     def summary(self) -> dict[str, Any]:
         move_segs = [s for s in self.segments if s.kind == "move"]
@@ -290,6 +293,8 @@ class SimulationResult:
         return {
             "file_name": self.file_name,
             "roller_width_mm": self.roller_width_mm,
+            "roller_outboard_mm": self.roller_outboard_mm,
+            "roller_diameter_mm": self.roller_diameter_mm,
             "total_time_s": round(float(self.t[-1]) if len(self.t) else 0.0, 3),
             "move_time_s": round(sum(s.duration for s in move_segs), 3),
             "home_time_s": round(sum(s.duration for s in home_segs), 3),
@@ -328,21 +333,29 @@ class SimulationResult:
                 ])
 
 
-def _read_gcode(path: Path) -> tuple[list[tuple[int, str]], float]:
+def _read_gcode(path: Path) -> tuple[list[tuple[int, str]], dict[str, float]]:
     lines: list[tuple[int, str]] = []
-    roller_width_mm = None
+    roller: dict[str, float] = {}
+    roller_fields = {"ROLLER_WIDTH_MM", "ROLLER_OUTBOARD_MM", "ROLLER_DIAMETER_MM"}
     for idx, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-        directive = "; ROLLER_WIDTH_MM:"
-        if raw.strip().startswith(directive):
-            if roller_width_mm is not None:
-                raise ValueError(f"{path}:{idx}: duplicate ROLLER_WIDTH_MM")
-            roller_width_mm = float(raw.strip().removeprefix(directive))
-            if not math.isfinite(roller_width_mm) or roller_width_mm <= 0.0:
-                raise ValueError(f"{path}:{idx}: ROLLER_WIDTH_MM must be finite and positive")
+        name, delimiter, value = raw.strip().removeprefix("; ").partition(":")
+        if raw.lstrip().startswith("; ") and delimiter and name in roller_fields:
+            field_name = name.lower()
+            if field_name in roller:
+                raise ValueError(f"{path}:{idx}: duplicate {name}")
+            try:
+                dimension = float(value)
+            except ValueError as exc:
+                raise ValueError(f"{path}:{idx}: invalid {name}: {value.strip()}") from exc
+            if not math.isfinite(dimension) or dimension < 0 or (name != "ROLLER_OUTBOARD_MM" and dimension == 0):
+                raise ValueError(f"{path}:{idx}: invalid {name}: {value.strip()}")
+            roller[field_name] = dimension
         code = raw.split(";", 1)[0].strip()
         if code:
             lines.append((idx, code))
-    return lines, DEFAULT_ROLLER_WIDTH_MM if roller_width_mm is None else roller_width_mm
+    if roller.get("roller_outboard_mm", 0.0) > roller.get("roller_width_mm", DEFAULT_ROLLER_WIDTH_MM):
+        raise ValueError(f"{path}: ROLLER_OUTBOARD_MM must be within the roller width")
+    return lines, roller
 
 
 def parse_gcode_lines(path: Path) -> list[tuple[int, str]]:
@@ -379,7 +392,7 @@ def simulate_gcode(
     valve_response_ms: float = 0.0,
 ) -> SimulationResult:
     """Simulate a G-code file through Klipper GCodeMove + LookAheadQueue + Polar kinematics."""
-    commands, roller_width_mm = _read_gcode(gcode_path)
+    commands, roller = _read_gcode(gcode_path)
     if cfg is None:
         cfg = load_machine_config()
     klip = _load_klipper_classes()
@@ -738,5 +751,5 @@ def simulate_gcode(
         valve_deg=valve_deg,
         valve_open=valve_open,
         seg_kind=seg_kind,
-        roller_width_mm=roller_width_mm,
+        **roller,
     )

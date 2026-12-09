@@ -18,7 +18,7 @@ if str(SIM_DIR) not in sys.path:
 
 from klipper_sim import DEFAULT_PRINTER_CFG, load_machine_config, simulate_gcode
 from visualize import generate_index_html, generate_interactive_html, generate_summary_png
-from workpiece_model import DEFAULT_WORKPIECE
+from workpiece_model import DEFAULT_WORKPIECE, MEASURED_WORKPIECE
 
 
 def parse_args() -> argparse.Namespace:
@@ -139,10 +139,12 @@ def main() -> int:
         stem = gpath.stem
         mj_dict = None
         use_wp = not args.no_workpiece
-        uses_palette = "; PALETTE_MODEL: newpallet" in gpath.read_text(
-            encoding="utf-8", errors="replace"
-        ).splitlines()
-        wp_spec = replace(DEFAULT_WORKPIECE, use_new_palette=uses_palette)
+        gcode_lines = gpath.read_text(encoding="utf-8", errors="replace").splitlines()
+        workpiece = (
+            MEASURED_WORKPIECE if "; WORKPIECE_MODEL: measured_outer_spans" in gcode_lines
+            else DEFAULT_WORKPIECE
+        )
+        wp_spec = replace(workpiece, use_new_palette="; PALETTE_MODEL: newpallet" in gcode_lines)
 
         if not args.no_mujoco:
             mj_rep = run_mujoco_headless(

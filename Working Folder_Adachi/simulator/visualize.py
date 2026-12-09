@@ -136,6 +136,7 @@ def _build_html_payload(
         "z_max_mm": round(float(max(55.0, sim.config.safe_z_max + 8.0)), 2),
         "show_workpiece_default": bool(show_workpiece),
         "show_inner_roller": workpiece_spec.use_new_palette,
+        "workpiece_diameter_mm": 2 * workpiece_spec.body_r_out_mm,
         "summary": summary,
         "mujoco": mujoco_report,
         "workpiece": {
@@ -806,6 +807,10 @@ _HTML_TEMPLATE = r"""<!doctype html>
   addPill("Total: <b>" + fmt(S.total_time_s || 0, 2) + "s</b> (Move " + fmt(S.move_time_s || 0, 1) + "s / Home " + fmt(S.home_time_s || 0, 1) + "s / Dwell " + fmt(S.dwell_time_s || 0, 1) + "s)");
   var zr = S.z_range_mm || [0, 0];
   addPill("Z: <b>[" + fmt(zr[0], 2) + ", " + fmt(zr[1], 2) + "] mm</b>");
+  if (SIM.show_workpiece_default) {
+    addPill("Roller: <b>" + S.roller_width_mm + " mm</b> / Workpiece: <b>Ø"
+      + SIM.workpiece_diameter_mm + " mm</b>");
+  }
   addPill("Peak Surface: <b>" + fmt(S.peak_surface_speed_mm_s || 0, 1) + " mm/s</b>");
   if (SIM.mujoco) {
     var mj = SIM.mujoco;
@@ -1719,19 +1724,22 @@ _HTML_TEMPLATE = r"""<!doctype html>
     dotTip.renderOrder = 8;
     nozzleGroup.add(dotTip);
 
-    // Horizontal roller extends from the holder radially inward, with its bottom at z = 0.
+    // Horizontal roller is parallel to the radial slide. Its bottom defines Z.
     var rollerWidth = SIM.summary.roller_width_mm;
+    var rollerRadius = SIM.summary.roller_diameter_mm / 2;
+    var rollerOuter = SIM.summary.roller_outboard_mm;
+    var rollerCenter = rollerOuter - rollerWidth / 2;
     var rollerGroup = new THREE.Group();
     var rollerMat = new THREE.MeshPhongMaterial({ color: 0x22c55e, emissive: 0x14532d, shininess: 60 });
-    var rollerCylGeo = new THREE.CylinderGeometry(4.0, 4.0, rollerWidth, 20);
+    var rollerCylGeo = new THREE.CylinderGeometry(rollerRadius, rollerRadius, rollerWidth, 20);
     rollerCylGeo.rotateZ(Math.PI / 2); // Align cylinder axis along X
     var rollerCyl = new THREE.Mesh(rollerCylGeo, rollerMat);
-    rollerCyl.position.set(-rollerWidth / 2, 0, 4.0);
+    rollerCyl.position.set(rollerCenter, 0, rollerRadius);
     rollerGroup.add(rollerCyl);
 
     // L-corner elbow connecting vertical shaft to horizontal roller
     var rollerElbow = new THREE.Mesh(new THREE.SphereGeometry(3.8, 16, 16), rollerMat);
-    rollerElbow.position.set(0, 0, 4.0);
+    rollerElbow.position.set(0, 0, rollerRadius);
     rollerGroup.add(rollerElbow);
 
     // Bottom contact strip and the end of the roller opposite the holder.
@@ -1739,14 +1747,14 @@ _HTML_TEMPLATE = r"""<!doctype html>
       new THREE.BoxGeometry(rollerWidth, 1.4, 0.8),
       new THREE.MeshBasicMaterial({ color: 0x4ade80 })
     );
-    rollerFoot.position.set(-rollerWidth / 2, 0, 0.4);
+    rollerFoot.position.set(rollerCenter, 0, 0.4);
     rollerGroup.add(rollerFoot);
 
     var rollerTipDot = new THREE.Mesh(
       new THREE.SphereGeometry(1.8, 14, 14),
       new THREE.MeshBasicMaterial({ color: 0x86efac })
     );
-    rollerTipDot.position.set(-rollerWidth, 0, 0);
+    rollerTipDot.position.set(rollerOuter - rollerWidth, 0, 0);
     rollerGroup.add(rollerTipDot);
     nozzleGroup.add(rollerGroup);
 

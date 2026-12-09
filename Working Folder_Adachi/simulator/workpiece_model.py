@@ -25,7 +25,7 @@ NOT a certified CAD drawing for physical collision sign-off.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -153,6 +153,15 @@ class WorkpieceSpec:
 
 
 DEFAULT_WORKPIECE = WorkpieceSpec()
+# Fit the four Ø20 bosses to the 140 / 163 / 205 mm outside-to-outside
+# spans in the measurement drawing, using the existing angular positions.
+MEASURED_WORKPIECE = replace(
+    DEFAULT_WORKPIECE,
+    bolt_bosses=tuple(
+        replace(boss, r_mm=92.9) if boss.label != "C2" else boss
+        for boss in DEFAULT_WORKPIECE.bolt_bosses
+    ),
+)
 
 
 def polar_to_wp_xy(r_mm: float, theta_deg: float) -> tuple[float, float]:

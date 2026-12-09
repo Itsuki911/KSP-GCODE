@@ -155,10 +155,12 @@ class WorkpieceSpec:
 DEFAULT_WORKPIECE = WorkpieceSpec()
 # Fit the four Ø20 bosses to the 140 / 163 / 205 mm outside-to-outside
 # spans in the measurement drawing, using the existing angular positions.
+# C2 (Ø14, radial center unmeasured) sits tangent to the R=85 mm body (r=92.0)
+# rather than floating 4 mm detached at the old r=96.0 estimate.
 MEASURED_WORKPIECE = replace(
     DEFAULT_WORKPIECE,
     bolt_bosses=tuple(
-        replace(boss, r_mm=92.9) if boss.label != "C2" else boss
+        replace(boss, r_mm=92.0) if boss.label == "C2" else replace(boss, r_mm=92.9)
         for boss in DEFAULT_WORKPIECE.bolt_bosses
     ),
 )

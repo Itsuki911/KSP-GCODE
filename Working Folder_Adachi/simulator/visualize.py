@@ -1710,25 +1710,27 @@ _HTML_TEMPLATE = r"""<!doctype html>
     var nozzleGroup = new THREE.Group();
     scene.add(nozzleGroup);
 
-    // Nozzle tip cone (bottom tip exactly at local z = 0)
-    var tipMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, shininess: 80 });
-    var tipGeo = new THREE.ConeGeometry(4.2, 16, 20);
-    tipGeo.rotateX(-Math.PI / 2); // Point apex downward (-Z)
-    var tipMesh = new THREE.Mesh(tipGeo, tipMat);
-    tipMesh.position.z = 8.0;
-    nozzleGroup.add(tipMesh);
-
-    // Glowing marker sphere right at exact tip (0,0,0) for precision reading
-    var dotTipMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    var dotTip = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 16), dotTipMat);
-    dotTip.renderOrder = 8;
-    nozzleGroup.add(dotTip);
-
     // Horizontal roller is parallel to the radial slide. Its bottom defines Z.
     var rollerWidth = SIM.summary.roller_width_mm;
     var rollerRadius = SIM.summary.roller_diameter_mm / 2;
     var rollerOuter = SIM.summary.roller_outboard_mm;
     var rollerCenter = rollerOuter - rollerWidth / 2;
+    var headExtraZ = Math.max(0, rollerRadius - 4.0);
+
+    // Nozzle tip cone (connects cleanly above the roller without poking through its bottom)
+    var tipMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, shininess: 80 });
+    var tipGeo = new THREE.ConeGeometry(4.2, 16, 20);
+    tipGeo.rotateX(-Math.PI / 2); // Point apex downward (-Z)
+    var tipMesh = new THREE.Mesh(tipGeo, tipMat);
+    tipMesh.position.z = 8.0 + headExtraZ;
+    nozzleGroup.add(tipMesh);
+
+    // Glowing marker sphere right at exact reference (0,0,0) for precision reading
+    var dotTipMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    var dotTip = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 16), dotTipMat);
+    dotTip.renderOrder = 8;
+    nozzleGroup.add(dotTip);
+
     var rollerGroup = new THREE.Group();
     var rollerMat = new THREE.MeshPhongMaterial({ color: 0x22c55e, emissive: 0x14532d, shininess: 60 });
     var rollerCylGeo = new THREE.CylinderGeometry(rollerRadius, rollerRadius, rollerWidth, 20);
@@ -1773,12 +1775,12 @@ _HTML_TEMPLATE = r"""<!doctype html>
       bodyGeo,
       new THREE.MeshPhongMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.85 })
     );
-    bodyMesh.position.z = 29;
+    bodyMesh.position.z = 29 + headExtraZ;
     headRigGroup.add(bodyMesh);
 
     // Ball-valve servo lever (tilts with valve_deg)
     var valvePivot = new THREE.Group();
-    valvePivot.position.set(0, 11, 29);
+    valvePivot.position.set(0, 11, 29 + headExtraZ);
     var leverMesh = new THREE.Mesh(
       new THREE.BoxGeometry(18, 4, 4),
       new THREE.MeshPhongMaterial({ color: 0xf43f5e })

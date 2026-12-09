@@ -25,6 +25,7 @@ SIM_DIR = Path(__file__).resolve().parent
 ADACHI_DIR = SIM_DIR.parent
 ROOT = ADACHI_DIR.parent
 DEFAULT_PRINTER_CFG = ROOT / "printer_data" / "config" / "printer.cfg"
+DEFAULT_ROLLER_WIDTH_MM = 20.0
 
 
 @dataclass
@@ -280,6 +281,7 @@ class SimulationResult:
     valve_deg: np.ndarray = field(repr=False, default_factory=lambda: np.zeros(0))
     valve_open: np.ndarray = field(repr=False, default_factory=lambda: np.zeros(0, dtype=bool))
     seg_kind: list[str] = field(repr=False, default_factory=list)
+    roller_width_mm: float = DEFAULT_ROLLER_WIDTH_MM
 
     def summary(self) -> dict[str, Any]:
         move_segs = [s for s in self.segments if s.kind == "move"]
@@ -287,6 +289,7 @@ class SimulationResult:
         dwell_segs = [s for s in self.segments if s.kind == "dwell"]
         return {
             "file_name": self.file_name,
+            "roller_width_mm": self.roller_width_mm,
             "total_time_s": round(float(self.t[-1]) if len(self.t) else 0.0, 3),
             "move_time_s": round(sum(s.duration for s in move_segs), 3),
             "home_time_s": round(sum(s.duration for s in home_segs), 3),
@@ -325,13 +328,25 @@ class SimulationResult:
                 ])
 
 
-def parse_gcode_lines(path: Path) -> list[tuple[int, str]]:
+def _read_gcode(path: Path) -> tuple[list[tuple[int, str]], float]:
     lines: list[tuple[int, str]] = []
+    roller_width_mm = None
     for idx, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        directive = "; ROLLER_WIDTH_MM:"
+        if raw.strip().startswith(directive):
+            if roller_width_mm is not None:
+                raise ValueError(f"{path}:{idx}: duplicate ROLLER_WIDTH_MM")
+            roller_width_mm = float(raw.strip().removeprefix(directive))
+            if not math.isfinite(roller_width_mm) or roller_width_mm <= 0.0:
+                raise ValueError(f"{path}:{idx}: ROLLER_WIDTH_MM must be finite and positive")
         code = raw.split(";", 1)[0].strip()
         if code:
             lines.append((idx, code))
-    return lines
+    return lines, DEFAULT_ROLLER_WIDTH_MM if roller_width_mm is None else roller_width_mm
+
+
+def parse_gcode_lines(path: Path) -> list[tuple[int, str]]:
+    return _read_gcode(path)[0]
 
 
 def _eval_trapezoid(seg: Segment, tau: float) -> tuple[float, float, float]:
@@ -364,6 +379,7 @@ def simulate_gcode(
     valve_response_ms: float = 0.0,
 ) -> SimulationResult:
     """Simulate a G-code file through Klipper GCodeMove + LookAheadQueue + Polar kinematics."""
+    commands, roller_width_mm = _read_gcode(gcode_path)
     if cfg is None:
         cfg = load_machine_config()
     klip = _load_klipper_classes()
@@ -468,7 +484,7 @@ def simulate_gcode(
 
     g.move_with_transform = enqueue_move
 
-    for line, text in parse_gcode_lines(gcode_path):
+    for line, text in commands:
         cur_line = line
         cur_text = text
         op = text.split()[0].upper()
@@ -722,4 +738,5 @@ def simulate_gcode(
         valve_deg=valve_deg,
         valve_open=valve_open,
         seg_kind=seg_kind,
+        roller_width_mm=roller_width_mm,
     )

@@ -1230,7 +1230,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
     { key: "pathOpen", label: "Path (Valve OPEN / Coating)", kind: "line", color: "#ff6b00" },
     { key: "nozzle", label: "Nozzle Tip & Z Drop Line", kind: "dot", color: "#38bdf8" },
     { key: "angleRay", label: "X=0° Mark / Active Angle Ray", kind: "line", color: "#f43f5e" },
-    { key: "roller", label: "L-Shaped Roller (20 mm)", kind: "box", color: "#4ade80" }
+    { key: "roller", label: "L-Shaped Roller (" + SIM.summary.roller_width_mm + " mm)", kind: "box", color: "#4ade80" }
   ];
   var legend3dEl = document.getElementById("legend-3d");
   var legendButtons = {};
@@ -1719,13 +1719,14 @@ _HTML_TEMPLATE = r"""<!doctype html>
     dotTip.renderOrder = 8;
     nozzleGroup.add(dotTip);
 
-    // 20 mm L-shaped horizontal roller extending radially inward (-X), bottom tangent at z = 0
+    // Horizontal roller extends from the holder radially inward, with its bottom at z = 0.
+    var rollerWidth = SIM.summary.roller_width_mm;
     var rollerGroup = new THREE.Group();
     var rollerMat = new THREE.MeshPhongMaterial({ color: 0x22c55e, emissive: 0x14532d, shininess: 60 });
-    var rollerCylGeo = new THREE.CylinderGeometry(4.0, 4.0, 20.0, 20);
+    var rollerCylGeo = new THREE.CylinderGeometry(4.0, 4.0, rollerWidth, 20);
     rollerCylGeo.rotateZ(Math.PI / 2); // Align cylinder axis along X
     var rollerCyl = new THREE.Mesh(rollerCylGeo, rollerMat);
-    rollerCyl.position.set(-10.0, 0, 4.0);
+    rollerCyl.position.set(-rollerWidth / 2, 0, 4.0);
     rollerGroup.add(rollerCyl);
 
     // L-corner elbow connecting vertical shaft to horizontal roller
@@ -1733,19 +1734,19 @@ _HTML_TEMPLATE = r"""<!doctype html>
     rollerElbow.position.set(0, 0, 4.0);
     rollerGroup.add(rollerElbow);
 
-    // Bottom contact strip (20 mm wide footprint at z = 0) & inner tip marker at (-20, 0, 0)
+    // Bottom contact strip and the end of the roller opposite the holder.
     var rollerFoot = new THREE.Mesh(
-      new THREE.BoxGeometry(20.0, 1.4, 0.8),
+      new THREE.BoxGeometry(rollerWidth, 1.4, 0.8),
       new THREE.MeshBasicMaterial({ color: 0x4ade80 })
     );
-    rollerFoot.position.set(-10.0, 0, 0.4);
+    rollerFoot.position.set(-rollerWidth / 2, 0, 0.4);
     rollerGroup.add(rollerFoot);
 
     var rollerTipDot = new THREE.Mesh(
       new THREE.SphereGeometry(1.8, 14, 14),
       new THREE.MeshBasicMaterial({ color: 0x86efac })
     );
-    rollerTipDot.position.set(-20.0, 0, 0);
+    rollerTipDot.position.set(-rollerWidth, 0, 0);
     rollerGroup.add(rollerTipDot);
     nozzleGroup.add(rollerGroup);
 

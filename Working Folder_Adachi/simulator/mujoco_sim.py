@@ -15,11 +15,12 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 import mujoco
 import numpy as np
 
-from klipper_sim import SimulationResult
+from klipper_sim import DEFAULT_ROLLER_WIDTH_MM, SimulationResult
 from palette_model import palette_heightfield_xml
 from workpiece_model import DEFAULT_WORKPIECE, WorkpieceSpec, build_mujoco_workpiece_xml
 
@@ -77,6 +78,7 @@ def build_mujoco_model(
     workpiece_scale: float = 0.001,
     workpiece_z_offset_mm: float = 0.0,
     workpiece_spec: WorkpieceSpec = DEFAULT_WORKPIECE,
+    roller_width_mm: float = DEFAULT_ROLLER_WIDTH_MM,
 ) -> tuple[mujoco.MjModel, str]:
     """Load ksp_machine.xml and optionally attach parametric workpiece or custom STL."""
     xml = MODEL_XML_PATH.read_text(encoding="utf-8")
@@ -107,6 +109,17 @@ def build_mujoco_model(
             wp_xml = f"{wp_xml}\n      {geom}"
             mode = "parametric_worker_image + palette_heightfield"
         xml = xml.replace("<!-- WORKPIECE_PLACEHOLDER -->", wp_xml, 1)
+
+    if roller_width_mm != DEFAULT_ROLLER_WIDTH_MM:
+        root = ElementTree.fromstring(xml)
+        roller = root.find(".//geom[@name='roller_bar']")
+        assert roller is not None
+        half_width_m = roller_width_mm / 2000.0
+        _, lateral, height = roller.attrib["pos"].split()
+        radius, _ = roller.attrib["size"].split()
+        roller.set("pos", f"{-half_width_m} {lateral} {height}")
+        roller.set("size", f"{radius} {half_width_m}")
+        xml = ElementTree.tostring(root, encoding="unicode")
 
     return mujoco.MjModel.from_xml_string(xml), mode
 
@@ -148,6 +161,7 @@ def run_mujoco_headless(
         workpiece_scale=workpiece_scale,
         workpiece_z_offset_mm=workpiece_z_offset_mm,
         workpiece_spec=workpiece_spec,
+        roller_width_mm=sim.roller_width_mm,
     )
     data = mujoco.MjData(model)
     jidx = _joint_indices(model)
@@ -204,7 +218,7 @@ def run_mujoco_headless(
         data.qacc[jidx["ball_valve"][1]] = 0.0
         mujoco.mj_inverse(model, data)
 
-        # Count only tool (nozzle + 20 mm L-roller) vs platter/workpiece contacts
+        # Count tool (nozzle and L-roller) contacts.
         nozzle_contacts = 0
         for ci in range(data.ncon):
             con = data.contact[ci]
@@ -332,6 +346,7 @@ def launch_mujoco_viewer(
         workpiece_scale=workpiece_scale,
         workpiece_z_offset_mm=workpiece_z_offset_mm,
         workpiece_spec=workpiece_spec,
+        roller_width_mm=sim.roller_width_mm,
     )
     data = mujoco.MjData(model)
     jidx = _joint_indices(model)

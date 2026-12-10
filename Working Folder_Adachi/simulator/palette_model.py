@@ -14,10 +14,15 @@ TRAY_EDGE_TO_CENTER_MM = 180.0
 RADIAL_SHIFT_MM = TRAY_EDGE_TO_CENTER_MM - 179.404
 # Real tray is 20 mm lower than the former Z13 assumption.
 BASE_Z_MM = 13.0 - 20.0
+# Deepened palette modification: increase trough depth by 3.5 cm (35 mm).
+DEEP_TROUGH_DELTA_MM = 35.0
+# Half-depth oil level in the deepened trough: ~25 mm oil above Z=-37 mm floor
+# (submerges the entire 20 mm diameter roller when dipped to Z=-35 mm).
+DEEP_TROUGH_OIL_SURFACE_Z_MM = -12.0
 
 
-@lru_cache(maxsize=1)
-def _local_mesh() -> tuple[np.ndarray, np.ndarray]:
+@lru_cache(maxsize=4)
+def _local_mesh(deep_trough_mm: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
     stl = Path(__file__).with_name("newpallet.stl").read_bytes()
     record = np.dtype([("normal", "<f4", 3), ("vertices", "<f4", (3, 3)), ("attr", "<u2")])
     triangles = np.frombuffer(stl, dtype=record, offset=84)["vertices"]
@@ -30,22 +35,61 @@ def _local_mesh() -> tuple[np.ndarray, np.ndarray]:
     local[:, 2] += longitudinal * (math.tan(math.radians(7)) - math.tan(math.radians(5)))
     local[:, 0] += RADIAL_SHIFT_MM
     local[:, 2] += BASE_Z_MM
+    if deep_trough_mm > 0.0:
+        # Deepen only the trough floor and trough backing (local_y < -2 mm, z < 0 mm)
+        # while keeping the 7-degree ramp and upper rim at their original Z heights.
+        trough_low = (local[:, 1] < -2.0) & (local[:, 2] < 0.0)
+        local[trough_low, 2] -= float(deep_trough_mm)
     vertices, indices = np.unique(local, axis=0, return_inverse=True)
     return vertices, indices.reshape(-1, 3)
 
 
-def palette_mesh() -> tuple[np.ndarray, np.ndarray]:
-    vertices, faces = _local_mesh()
+def palette_mesh(deep_trough_mm: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    vertices, faces = _local_mesh(deep_trough_mm=deep_trough_mm)
     angle = math.radians(ANGLE_DEG)
     c, s = math.cos(angle), math.sin(angle)
     rotated = vertices @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
     return rotated, faces
 
 
-@lru_cache(maxsize=1)
-def palette_heightfield_xml() -> tuple[str, str]:
+def palette_oil_mesh(deep_trough_mm: float = DEEP_TROUGH_DELTA_MM) -> tuple[np.ndarray, np.ndarray]:
+    """Translucent oil volume filling the deepened trough to half total depth."""
+    z_bot = -2.0 - float(deep_trough_mm) + 0.2
+    z_top = DEEP_TROUGH_OIL_SURFACE_Z_MM
+    r_in, r_out = 121.0, 169.5
+    th_start, th_end = 275.5, 290.0
+    n_arc = 14
+    thetas = np.deg2rad(np.linspace(th_start, th_end, n_arc + 1))
+    m = len(thetas)
+    # Match polar_to_wp_xy: x = r*cos(th), y = -r*sin(th)
+    x_in, y_in = r_in * np.cos(thetas), -r_in * np.sin(thetas)
+    x_out, y_out = r_out * np.cos(thetas), -r_out * np.sin(thetas)
+    b_in = np.column_stack([x_in, y_in, np.full(m, z_bot)])
+    b_out = np.column_stack([x_out, y_out, np.full(m, z_bot)])
+    t_in = np.column_stack([x_in, y_in, np.full(m, z_top)])
+    t_out = np.column_stack([x_out, y_out, np.full(m, z_top)])
+    verts = np.vstack([b_in, b_out, t_in, t_out])
+    faces = []
+    for k in range(m - 1):
+        faces.append((2 * m + k, 3 * m + k, 3 * m + k + 1))
+        faces.append((2 * m + k, 3 * m + k + 1, 2 * m + k + 1))
+        faces.append((k, m + k + 1, m + k))
+        faces.append((k, k + 1, m + k + 1))
+        faces.append((m + k, m + k + 1, 3 * m + k + 1))
+        faces.append((m + k, 3 * m + k + 1, 3 * m + k))
+        faces.append((k, 2 * m + k + 1, k + 1))
+        faces.append((k, 2 * m + k, 2 * m + k + 1))
+    faces.extend([
+        (0, m, 3 * m), (0, 3 * m, 2 * m),
+        (m - 1, 3 * m + m - 1, m + m - 1), (m - 1, 2 * m + m - 1, 3 * m + m - 1),
+    ])
+    return verts, np.array(faces, dtype=int)
+
+
+@lru_cache(maxsize=4)
+def palette_heightfield_xml(deep_trough_mm: float = 0.0) -> tuple[str, str]:
     """Use the upper CAD surface for MuJoCo contacts, keeping the trough open."""
-    vertices, faces = _local_mesh()
+    vertices, faces = _local_mesh(deep_trough_mm=deep_trough_mm)
     spacing = 0.75  # mm
     lo = np.floor(vertices[:, :2].min(axis=0) / spacing).astype(int) - 1
     hi = np.ceil(vertices[:, :2].max(axis=0) / spacing).astype(int) + 1

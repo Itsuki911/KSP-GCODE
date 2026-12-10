@@ -32,7 +32,7 @@ import numpy as np
 
 from palette_model import BASE_Z_MM as PALETTE_BASE_Z_MM
 from palette_model import RADIAL_SHIFT_MM as PALETTE_RADIAL_SHIFT_MM
-from palette_model import palette_mesh
+from palette_model import palette_mesh, palette_oil_mesh
 
 # --- Measured real-workpiece dimensions (mm) ---------------------------------
 Z_HOME_MM = 47.25
@@ -150,6 +150,7 @@ class WorkpieceSpec:
         rgba_mj=(0.28, 0.56, 0.88, 0.82),
     )
     use_new_palette: bool = False
+    palette_deep_mm: float = 0.0
 
 
 DEFAULT_WORKPIECE = WorkpieceSpec()
@@ -291,8 +292,12 @@ def build_plotly_workpiece_meshes(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> li
     mach_v, mach_f = _merge_meshes(machined_parts)
 
     if spec.use_new_palette:
-        purge_v, purge_f = palette_mesh()
-        palette_name = "Purge palette (CAD)"
+        purge_v, purge_f = palette_mesh(deep_trough_mm=spec.palette_deep_mm)
+        palette_name = (
+            f"Purge palette (CAD +{spec.palette_deep_mm:.0f} mm deep)"
+            if spec.palette_deep_mm > 0.0
+            else "Purge palette (CAD)"
+        )
     else:
         p = spec.purge_pad
         purge_v, purge_f = _mesh_annular_sector(
@@ -300,7 +305,7 @@ def build_plotly_workpiece_meshes(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> li
         )
         palette_name = "Workpiece 3D (Blue Purge Pad)"
 
-    return [
+    meshes = [
         {
             "name": "Workpiece 3D (Cast Body)",
             "verts": cast_v,
@@ -323,6 +328,18 @@ def build_plotly_workpiece_meshes(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> li
             "opacity": 0.42,
         },
     ]
+    if spec.use_new_palette and spec.palette_deep_mm > 0.0:
+        oil_v, oil_f = palette_oil_mesh(deep_trough_mm=spec.palette_deep_mm)
+        meshes.append(
+            {
+                "name": "Palette Oil (Half Depth)",
+                "verts": oil_v,
+                "faces": oil_f,
+                "color": "#f59e0b",
+                "opacity": 0.42,
+            }
+        )
+    return meshes
 
 
 def build_workpiece_wireframe_lines(spec: WorkpieceSpec = DEFAULT_WORKPIECE) -> tuple[list[float], list[float], list[float]]:

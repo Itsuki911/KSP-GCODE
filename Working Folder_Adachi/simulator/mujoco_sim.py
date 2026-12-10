@@ -106,14 +106,21 @@ def build_mujoco_model(
         wp_xml = build_mujoco_workpiece_xml(workpiece_spec)
         mode = "parametric_worker_image"
         if workpiece_spec.use_new_palette:
-            asset, geom = palette_heightfield_xml()
+            asset, geom = palette_heightfield_xml(deep_trough_mm=workpiece_spec.palette_deep_mm)
             xml = xml.replace("  </asset>", f"    {asset}\n  </asset>", 1)
             wp_xml = f"{wp_xml}\n      {geom}"
-            mode = "parametric_worker_image + palette_heightfield"
+            mode = (
+                f"parametric_worker_image + palette_heightfield(+{workpiece_spec.palette_deep_mm:.0f}mm)"
+                if workpiece_spec.palette_deep_mm > 0.0
+                else "parametric_worker_image + palette_heightfield"
+            )
         xml = xml.replace("<!-- WORKPIECE_PLACEHOLDER -->", wp_xml, 1)
 
-    if (roller_width_mm, roller_outboard_mm, roller_diameter_mm) != (
-        DEFAULT_ROLLER_WIDTH_MM, 0.0, DEFAULT_ROLLER_DIAMETER_MM
+    if (
+        (roller_width_mm, roller_outboard_mm, roller_diameter_mm) != (
+            DEFAULT_ROLLER_WIDTH_MM, 0.0, DEFAULT_ROLLER_DIAMETER_MM
+        )
+        or workpiece_spec.palette_deep_mm > 0.0
     ):
         root = ElementTree.fromstring(xml)
         roller = root.find(".//geom[@name='roller_bar']")
@@ -123,6 +130,24 @@ def build_mujoco_model(
         center_m = roller_outboard_mm / 1000.0 - half_width_m
         roller.set("pos", f"{center_m} 0 {radius_m}")
         roller.set("size", f"{radius_m} {half_width_m}")
+        if workpiece_spec.palette_deep_mm > 0.0:
+            # Lower the turntable base below the deepened palette trough backing
+            # (Z=-42 mm) so the open trough is not occluded at Z=0, and extend
+            # the slim vertical roller shaft so the upper manifold clears the
+            # palette rim (Z=+23 mm) when the roller dips to Z=-35 mm.
+            platter = root.find(".//geom[@name='platter_top']")
+            if platter is not None:
+                z_platter_m = -(0.006 + (0.007 + workpiece_spec.palette_deep_mm / 1000.0))
+                platter.set("pos", f"0 0 {z_platter_m:.6f}")
+            tip = root.find(".//geom[@name='nozzle_tip']")
+            body = root.find(".//geom[@name='nozzle_body']")
+            if tip is not None and body is not None:
+                shaft_ext_m = workpiece_spec.palette_deep_mm / 1000.0 + 0.010
+                tip_half_m = 0.010 + shaft_ext_m / 2.0
+                tip_bot_m = max(0.004, radius_m)
+                tip.set("pos", f"0 0 {tip_bot_m + tip_half_m:.6f}")
+                tip.set("size", f"0.0030 {tip_half_m:.6f}")
+                body.set("pos", f"0 0 {tip_bot_m + 2.0 * tip_half_m + 0.020:.6f}")
         xml = ElementTree.tostring(root, encoding="unicode")
 
     return mujoco.MjModel.from_xml_string(xml), mode

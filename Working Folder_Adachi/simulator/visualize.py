@@ -88,6 +88,8 @@ def _build_html_payload(
             "Workpiece 3D (Machined Faces)": 0.78,
             "Workpiece 3D (Blue Purge Pad)": 0.78,
             "Purge palette (CAD)": 0.85,
+            "Purge palette (CAD +35 mm deep)": 0.78,
+            "Palette Oil (Half Depth)": 0.45,
         }
         for m in raw_meshes:
             v = np.round(m["verts"].astype(float), 2)

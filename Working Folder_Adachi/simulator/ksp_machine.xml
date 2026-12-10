@@ -89,7 +89,7 @@
 
       <!-- Z-Axis: Vertical Nozzle Head (qpos_z = Z [m], nozzle tip bottom at z_world = Z) -->
       <body name="head_z_body" pos="0 0 -0.162">
-        <joint name="head_z" type="slide" axis="0 0 1" range="-0.005 0.065" damping="0.5"/>
+        <joint name="head_z" type="slide" axis="0 0 1" range="-0.050 0.065" damping="0.5"/>
         <inertial pos="0 0 0.045" mass="0.45" diaginertia="0.0005 0.0005 0.0005"/>
 
         <!-- Collidable nozzle tip (vertical connection): bottom at local z=0.004, top at z=0.024 -->

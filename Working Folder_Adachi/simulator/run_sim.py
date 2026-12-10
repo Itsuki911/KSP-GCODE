@@ -11,6 +11,7 @@ from pathlib import Path
 SIM_DIR = Path(__file__).resolve().parent
 ADACHI_DIR = SIM_DIR.parent
 SINGLE_MOTION_DIR = ADACHI_DIR / "single_motion_tests"
+PALETTE_UNIT_TEST_DIR = ADACHI_DIR / "paltte_UnitTest"
 DEFAULT_OUT_DIR = SIM_DIR / "output"
 
 if str(SIM_DIR) not in sys.path:
@@ -109,6 +110,8 @@ def main() -> int:
 
     if args.all:
         targets = sorted(SINGLE_MOTION_DIR.glob("*.gcode"))
+        if PALETTE_UNIT_TEST_DIR.exists():
+            targets.extend(sorted(PALETTE_UNIT_TEST_DIR.glob("*_simulation.gcode")))
         targets.extend(sorted(path for path in ADACHI_DIR.glob("testPaint*.gcode")
                               if not path.name.endswith("_machine.gcode")))
     elif args.gcode:
@@ -144,7 +147,12 @@ def main() -> int:
             MEASURED_WORKPIECE if "; WORKPIECE_MODEL: measured_outer_spans" in gcode_lines
             else DEFAULT_WORKPIECE
         )
-        wp_spec = replace(workpiece, use_new_palette="; PALETTE_MODEL: newpallet" in gcode_lines)
+        use_deep_palette = "; PALETTE_MODEL: newpallet_deep35" in gcode_lines
+        wp_spec = replace(
+            workpiece,
+            use_new_palette=("; PALETTE_MODEL: newpallet" in gcode_lines) or use_deep_palette,
+            palette_deep_mm=35.0 if use_deep_palette else 0.0,
+        )
 
         if not args.no_mujoco:
             mj_rep = run_mujoco_headless(

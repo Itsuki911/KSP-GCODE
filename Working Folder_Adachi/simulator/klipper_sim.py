@@ -14,7 +14,7 @@ import json
 import logging
 import math
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -336,7 +336,7 @@ class SimulationResult:
 def _read_gcode(path: Path) -> tuple[list[tuple[int, str]], dict[str, float]]:
     lines: list[tuple[int, str]] = []
     roller: dict[str, float] = {}
-    roller_fields = {"ROLLER_WIDTH_MM", "ROLLER_OUTBOARD_MM", "ROLLER_DIAMETER_MM"}
+    roller_fields = {"ROLLER_WIDTH_MM", "ROLLER_OUTBOARD_MM", "ROLLER_DIAMETER_MM", "Z_MIN_MM"}
     for idx, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
         name, delimiter, value = raw.strip().removeprefix("; ").partition(":")
         if raw.lstrip().startswith("; ") and delimiter and name in roller_fields:
@@ -347,7 +347,9 @@ def _read_gcode(path: Path) -> tuple[list[tuple[int, str]], dict[str, float]]:
                 dimension = float(value)
             except ValueError as exc:
                 raise ValueError(f"{path}:{idx}: invalid {name}: {value.strip()}") from exc
-            if not math.isfinite(dimension) or dimension < 0 or (name != "ROLLER_OUTBOARD_MM" and dimension == 0):
+            if not math.isfinite(dimension):
+                raise ValueError(f"{path}:{idx}: invalid {name}: {value.strip()}")
+            if name != "Z_MIN_MM" and (dimension < 0 or (name != "ROLLER_OUTBOARD_MM" and dimension == 0)):
                 raise ValueError(f"{path}:{idx}: invalid {name}: {value.strip()}")
             roller[field_name] = dimension
         code = raw.split(";", 1)[0].strip()
@@ -395,6 +397,8 @@ def simulate_gcode(
     commands, roller = _read_gcode(gcode_path)
     if cfg is None:
         cfg = load_machine_config()
+    if "z_min_mm" in roller:
+        cfg = replace(cfg, z_min=min(cfg.z_min, roller.pop("z_min_mm")))
     klip = _load_klipper_classes()
 
     # Build Klipper ToolHead stub matching printer.cfg

@@ -11,9 +11,10 @@ This folder contains the independent G-code audit evidence, the revised full-cyc
 - [`testPaint_changes.md`](./testPaint_changes.md) — Summary of audit-driven edits applied to `testPaint.gcode` (Japanese).
 - [`audit/`](./audit/README.txt) — Independent audit scripts (`verify.py`, `validate_followup.py`), pre-revision snapshots (`*.before`), and JSON evidence (`evidence.json`, `followup_validation.json`).
 
-- **Full-cycle candidates (`V1/` – `V4/`)**:
+- **Full-cycle candidates (`V1/` – `V5/`)**:
   - [`V1/testPaint_finalReviced_simulation.gcode`](./V1/testPaint_finalReviced_simulation.gcode) / [`V1/testPaint_finalReviced_machine.gcode`](./V1/testPaint_finalReviced_machine.gcode) — V1（`c32c342`）。[HTML](./simulator/output/testPaint_finalReviced_simulation.html)
   - [`V2/testPaint_finalReviced_v2_simulation.gcode`](./V2/testPaint_finalReviced_v2_simulation.gcode) / [`V2/testPaint_finalReviced_v2_machine.gcode`](./V2/testPaint_finalReviced_v2_machine.gcode) — V2（20 mm L字ローラー基準）。[HTML](./simulator/output/testPaint_finalReviced_v2_simulation.html)
   - [`V3/testPaint_finalReviced_v3_simulation.gcode`](./V3/testPaint_finalReviced_v3_simulation.gcode) / [`V3/testPaint_finalReviced_v3_machine.gcode`](./V3/testPaint_finalReviced_v3_machine.gcode) — V3（46 mm L字ローラー・ドライ確認版）。[HTML](./simulator/output/testPaint_finalReviced_v3_simulation.html)
-  - [`V4/testPaint_finalReviced_v4_simulation.gcode`](./V4/testPaint_finalReviced_v4_simulation.gcode) / [`V4/testPaint_finalReviced_v4_machine.gcode`](./V4/testPaint_finalReviced_v4_machine.gcode) — **V4（最新）**：実機合格済みパレット統合テスト（Dip `Y5.9 Z-4.5` + 7°坂ワイプ 3 回 `Z9.80–16.50`）＋ V3 塗布部 ＋ 実機確認済み原点復帰（`Z35.0 → Y0 → X0 → G28 Z`）。[HTML](./simulator/output/testPaint_finalReviced_v4_simulation.html)
+  - [`V4/testPaint_finalReviced_v4_simulation.gcode`](./V4/testPaint_finalReviced_v4_simulation.gcode) / [`V4/testPaint_finalReviced_v4_machine.gcode`](./V4/testPaint_finalReviced_v4_machine.gcode) — V4（パレット統合テスト反映版）。[HTML](./simulator/output/testPaint_finalReviced_v4_simulation.html)
+  - [`V5/testPaint_finalReviced_v5_simulation.gcode`](./V5/testPaint_finalReviced_v5_simulation.gcode) / [`V5/testPaint_finalReviced_v5_machine.gcode`](./V5/testPaint_finalReviced_v5_machine.gcode) — **V5（最新）**：全 Unit Test 合格版統合（Dip `BeforeRevice/V3` + フラット Wipe `V3` ×3 + C1–C5 `V2` + Raised `V2` + Inner `V6` + 原点復帰）。[HTML](./simulator/output/testPaint_finalReviced_v5_simulation.html)
 - [`dimension_safety_check.md`](./dimension_safety_check.md) — 実測寸法の整合性・安全稼働検証レポート（5つの問題点と実機稼働前チェックリスト）。

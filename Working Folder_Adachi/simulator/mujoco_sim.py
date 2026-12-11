@@ -148,6 +148,17 @@ def build_mujoco_model(
                 tip.set("pos", f"0 0 {tip_bot_m + tip_half_m:.6f}")
                 tip.set("size", f"0.0030 {tip_half_m:.6f}")
                 body.set("pos", f"0 0 {tip_bot_m + 2.0 * tip_half_m + 0.020:.6f}")
+        elif workpiece_spec.use_new_palette and roller_diameter_mm >= 20.0:
+            # Keep the same 3.0 mm slim vertical roller shaft for the un-deepened
+            # palette dip test so both versions share identical shaft geometry.
+            tip = root.find(".//geom[@name='nozzle_tip']")
+            body = root.find(".//geom[@name='nozzle_body']")
+            if tip is not None and body is not None:
+                tip_half_m = 0.010
+                tip_bot_m = max(0.004, radius_m)
+                tip.set("pos", f"0 0 {tip_bot_m + tip_half_m:.6f}")
+                tip.set("size", f"0.0030 {tip_half_m:.6f}")
+                body.set("pos", f"0 0 {tip_bot_m + 2.0 * tip_half_m + 0.020:.6f}")
         xml = ElementTree.tostring(root, encoding="unicode")
 
     return mujoco.MjModel.from_xml_string(xml), mode

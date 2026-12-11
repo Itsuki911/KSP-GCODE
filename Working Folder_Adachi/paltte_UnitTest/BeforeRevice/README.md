@@ -15,6 +15,12 @@
 
 ## ファイル一覧
 
-- 実機用: [`01_palette_dip_unit_test_before_revice_machine.gcode`](./01_palette_dip_unit_test_before_revice_machine.gcode)
-- シミュレーション用: [`01_palette_dip_unit_test_before_revice_simulation.gcode`](./01_palette_dip_unit_test_before_revice_simulation.gcode)
-- 生成 HTML: [`../../simulator/output/01_palette_dip_unit_test_before_revice_simulation.html`](../../simulator/output/01_palette_dip_unit_test_before_revice_simulation.html)
+- **① Dip 単体テスト（`Z = 0.5 mm`）**
+  - 実機用: [`01_palette_dip_unit_test_before_revice_machine.gcode`](./01_palette_dip_unit_test_before_revice_machine.gcode)
+  - シミュレーション用: [`01_palette_dip_unit_test_before_revice_simulation.gcode`](./01_palette_dip_unit_test_before_revice_simulation.gcode)
+  - 生成 HTML: [`../../simulator/output/01_palette_dip_unit_test_before_revice_simulation.html`](../../simulator/output/01_palette_dip_unit_test_before_revice_simulation.html)
+- **③ 結合テスト（Dip `Z = 0.5 mm` → 仕切り越え `Z = 35.0 mm` → 7°坂ワイプ 3 回）**
+  - 実機用: [`03_palette_integration_test_before_revice_machine.gcode`](./03_palette_integration_test_before_revice_machine.gcode)
+  - シミュレーション用: [`03_palette_integration_test_before_revice_simulation.gcode`](./03_palette_integration_test_before_revice_simulation.gcode)
+  - 生成 HTML: [`../../simulator/output/03_palette_integration_test_before_revice_simulation.html`](../../simulator/output/03_palette_integration_test_before_revice_simulation.html)
+  - MuJoCo 検証結果: 衝突 0 件 / 意図的 XZ 警告 9 件（`T = 34.80 s`、`bed = +0.50 mm`）

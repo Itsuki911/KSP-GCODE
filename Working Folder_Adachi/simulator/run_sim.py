@@ -112,8 +112,11 @@ def main() -> int:
         targets = sorted(SINGLE_MOTION_DIR.glob("*.gcode"))
         if PALETTE_UNIT_TEST_DIR.exists():
             targets.extend(sorted(PALETTE_UNIT_TEST_DIR.rglob("*_simulation.gcode")))
-        targets.extend(sorted(path for path in ADACHI_DIR.glob("testPaint*.gcode")
-                              if not path.name.endswith("_machine.gcode")))
+        targets.extend(sorted(
+            path for path in ADACHI_DIR.rglob("testPaint*.gcode")
+            if not path.name.endswith("_machine.gcode")
+            and "audit" not in path.parts
+        ))
     elif args.gcode:
         targets = [Path(args.gcode).resolve()]
     else:

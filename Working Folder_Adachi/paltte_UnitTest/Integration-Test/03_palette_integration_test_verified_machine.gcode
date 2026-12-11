@@ -2,7 +2,7 @@
 ; Synchronized 1:1 with 03_palette_integration_test_verified_simulation.gcode.
 ; Built directly from the two hardware-verified unit tests (2026-12-11):
 ;   - Unit Test 1 (Dip):       ../BeforeRevice/V3/01_palette_dip_unit_test_before_revice_v3_machine.gcode
-;   - Unit Test 2 (Ramp Wipe): ../V2/02_palette_ramp_wipe_unit_test_v2_machine.gcode
+;   - Unit Test 2 (Flat Wipe): ../V3/02_palette_ramp_wipe_unit_test_v3_machine.gcode
 ; PREREQUISITES:
 ;   1. printer.cfg [stepper_z] position_min must allow Z=-4.5 (e.g. position_min: -40).
 ;   2. Run DRY first with a hand on the physical E-stop before wet testing with oil.
@@ -38,27 +38,21 @@ M400
 G0 Z9.80 F600
 M400
 
-; --- Part 2: Hardware-Verified 7-Degree Ramp Wipe x3 (V2, Tentative 3x) ---
+; --- Part 2: Hardware-Verified Flat Wipe x3 (paltte_UnitTest/V3, no 7-deg incline) ---
 ; Cycle 1 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 G0 Z9.80 F600
 
 ; Cycle 2 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 G0 Z9.80 F600
 
 ; Cycle 3 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 M400

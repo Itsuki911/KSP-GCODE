@@ -5,7 +5,7 @@
 ; Sequence:
 ;   1. Dip at X283.0 Y5.9 down to Z-4.5 (2 s dwell), retract to Z35.0.
 ;   2. Cross partition at Z35.0 to ramp start X268.0, descend to Z9.80.
-;   3. Perform 3 one-way excess-oil wipe cycles up the 7-degree ramp (Z9.80..16.50).
+;   3. Perform 3 one-way flat excess-oil wipe cycles across X268.0 -> X249.0 at constant Z9.80 (from V3).
 ;   4. At safe Z35.0, explicitly return Y0 and X0, then cleanly home Z (G28 Z).
 ; PALETTE_MODEL: newpallet
 ; WORKPIECE_MODEL: measured_outer_spans
@@ -39,27 +39,21 @@ M400
 G0 Z9.80 F600
 M400
 
-; --- Part 2: Hardware-Verified 7-Degree Ramp Wipe x3 (V2, Tentative 3x) ---
+; --- Part 2: Hardware-Verified Flat Wipe x3 (paltte_UnitTest/V3, no 7-deg incline) ---
 ; Cycle 1 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 G0 Z9.80 F600
 
 ; Cycle 2 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 G0 Z9.80 F600
 
 ; Cycle 3 / 3
-G0 X262.0 Z11.95 F1500
-G0 X256.0 Z14.08 F1500
-G0 X249.0 Z16.50 F1500
+G0 X249.0 F1500
 G0 Z35.0 F1200
 G0 X268.0 F3000
 M400

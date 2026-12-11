@@ -25,9 +25,10 @@
 
 | 順序 | 実機用 G-code | シミュレーション用 G-code | 内容 | MuJoCo 検証結果 |
 | --- | --- | --- | --- | --- |
-| **① 単体テスト 1** | [`01_palette_dip_unit_test_machine.gcode`](./01_palette_dip_unit_test_machine.gcode) | [`01_palette_dip_unit_test_simulation.gcode`](./01_palette_dip_unit_test_simulation.gcode) | 槽中央（`X283.0 Y12.9`）で真下へ降下（`Z-35.0`、2秒保持）し、真上へ引き上げ | 衝突 0 件 / 警告 0 件 (`T=29.63s`) |
-| **② 単体テスト 2** | [`02_palette_ramp_wipe_unit_test_machine.gcode`](./02_palette_ramp_wipe_unit_test_machine.gcode) | [`02_palette_ramp_wipe_unit_test_simulation.gcode`](./02_palette_ramp_wipe_unit_test_simulation.gcode) | 7°スロープ右端（`X268.0 Z14.80`）の底辺から開始し、坂を上る（`X249.0 Z21.50`）→ 上昇（`Z35.0`）→ 右へ戻る（`X268.0`）→ 降下（`Z14.80`）を **1 回のみ** 実施 | 衝突 0 件 / 意図的 XZ 警告 3 件 (`T=20.04s`) |
-| **③ 結合テスト** | [`03_palette_integration_test_machine.gcode`](./03_palette_integration_test_machine.gcode) | [`03_palette_integration_test_simulation.gcode`](./03_palette_integration_test_simulation.gcode) | ①の浸漬（`Z-35.0`）後に仕切りを越え、②の余剰オイル落としループを **3 回（暫定）** 繰り返す | 衝突 0 件 / 意図的 XZ 警告 9 件 (`T=41.90s`) |
+| **① 単体テスト 1（V1）** | [`V1/01_palette_dip_unit_test_machine.gcode`](./V1/01_palette_dip_unit_test_machine.gcode) | [`V1/01_palette_dip_unit_test_simulation.gcode`](./V1/01_palette_dip_unit_test_simulation.gcode) | 槽中央（`X283.0 Y12.9`）で真下へ降下（`Z-35.0`、2秒保持）し、真上へ引き上げ | 衝突 0 件 / 警告 0 件 (`T=29.63s`) |
+| **② 単体テスト 2（V1）** | [`V1/02_palette_ramp_wipe_unit_test_machine.gcode`](./V1/02_palette_ramp_wipe_unit_test_machine.gcode) | [`V1/02_palette_ramp_wipe_unit_test_simulation.gcode`](./V1/02_palette_ramp_wipe_unit_test_simulation.gcode) | 7°スロープ右端（`X268.0 Z14.80`）の底辺から開始し、坂を上る（`X249.0 Z21.50`）→ 上昇（`Z35.0`）→ 右へ戻る（`X268.0`）→ 降下（`Z14.80`）を **1 回のみ** 実施 | 衝突 0 件 / 意図的 XZ 警告 3 件 (`T=20.04s`) |
+| **② 単体テスト 2（V2）** | [`V2/02_palette_ramp_wipe_unit_test_v2_machine.gcode`](./V2/02_palette_ramp_wipe_unit_test_v2_machine.gcode) | [`V2/02_palette_ramp_wipe_unit_test_v2_simulation.gcode`](./V2/02_palette_ramp_wipe_unit_test_v2_simulation.gcode) | 実機動画反映：`Y5.9`（7 mm 外側）・`Z9.80–16.50`（5 mm 下げ）・終了時 `Z35.0 → Y0 → X0 → G28 Z` | 意図的 XZ 警告 3 件（詳細は [`V2/README.md`](./V2/README.md)） |
+| **③ 結合テスト（V1）** | [`V1/03_palette_integration_test_machine.gcode`](./V1/03_palette_integration_test_machine.gcode) | [`V1/03_palette_integration_test_simulation.gcode`](./V1/03_palette_integration_test_simulation.gcode) | ①の浸漬（`Z-35.0`）後に仕切りを越え、②の余剰オイル落としループを **3 回（暫定）** 繰り返す | 衝突 0 件 / 意図的 XZ 警告 9 件 (`T=41.90s`) |
 
 ## シミュレーション再実行コマンド
 
